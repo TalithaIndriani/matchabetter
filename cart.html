@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart | Matcha Better</title>
+
+    <style>
+        /* ========================= GENERAL ========================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --leaf-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='0.16' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M34 22C52 33 54 55 34 78C14 55 16 33 34 22Z'/%3E%3Cpath d='M34 34V72'/%3E%3Cg transform='rotate(62 112 112)'%3E%3Cpath d='M112 88C130 99 132 121 112 144C92 121 94 99 112 88Z'/%3E%3Cpath d='M112 100V138'/%3E%3C/g%3E%3Ccircle cx='126' cy='30' r='3'/%3E%3Ccircle cx='24' cy='122' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+            --leaf-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%2340583D' stroke-opacity='0.09' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M34 22C52 33 54 55 34 78C14 55 16 33 34 22Z'/%3E%3Cpath d='M34 34V72'/%3E%3Cg transform='rotate(62 112 112)'%3E%3Cpath d='M112 88C130 99 132 121 112 144C92 121 94 99 112 88Z'/%3E%3Cpath d='M112 100V138'/%3E%3C/g%3E%3Ccircle cx='126' cy='30' r='3'/%3E%3Ccircle cx='24' cy='122' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #F8F6F0;
+            color: #344634;
+            line-height: 1.6;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        img { display: block; }
+        button, input, textarea { font-family: inherit; }
+
+        .container { width: 90%; max-width: 1200px; margin: auto; }
+
+        /* ========================= NAVBAR ========================= */
+        header {
+            background-color: #F8F6F0;
+            padding: 20px 0;
+            border-bottom: 1px solid #E5E2D8;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 26px; font-weight: bold; color: #40583D; letter-spacing: 1px; }
+        .logo span { color: #91A17D; }
+        .nav-menu { display: flex; align-items: center; gap: 28px; }
+        .nav-menu a { font-size: 14px; color: #40583D; transition: 0.3s; }
+        .nav-menu a:hover { color: #91A17D; }
+        .cart-button {
+            background-color: #40583D;
+            color: white !important;
+            padding: 10px 18px;
+            border-radius: 30px;
+        }
+        .cart-button:hover { background-color: #687D5B; }
+        .cart-count {
+            display: inline-block;
+            background: #F8F6F0;
+            color: #40583D;
+            font-size: 12px;
+            font-weight: bold;
+            min-width: 20px;
+            height: 20px;
+            line-height: 20px;
+            text-align: center;
+            border-radius: 20px;
+            margin-left: 4px;
+            padding: 0 6px;
+        }
+
+        /* ========================= PAGE HERO ========================= */
+        .page-hero { padding: 30px 0 0; }
+        /* Banner slider (gaya Home) */
+        .slider {
+            position: relative;
+            height: clamp(430px, 50vw, 540px);
+            border-radius: 28px;
+            overflow: hidden;
+            background: #344634;
+            box-shadow: 0 14px 40px rgba(52, 70, 52, 0.18);
+            text-align: left;
+        }
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.9s ease, visibility 0.9s;
+        }
+        .slide.active { opacity: 1; visibility: visible; z-index: 1; }
+
+        .slide-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                var(--leaf-light),
+                radial-gradient(circle at 78% 22%, rgba(201, 216, 178, 0.45), transparent 45%),
+                radial-gradient(circle at 15% 85%, rgba(130, 145, 110, 0.55), transparent 50%),
+                linear-gradient(135deg, #344634, #5E7A55);
+        }
+        .slide-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.1);
+            transition: transform 7s ease-out;
+        }
+        .slide.active .slide-bg img { transform: scale(1); }
+        .slide::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(35, 52, 34, 0.85) 0%, rgba(35, 52, 34, 0.55) 48%, rgba(35, 52, 34, 0.08) 100%);
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 2;
+            padding: 0 80px;
+            max-width: 680px;
+            color: #fff;
+        }
+        .slide-content > * {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .slide.active .slide-content > * { opacity: 1; transform: none; }
+        .slide.active .slide-content > *:nth-child(1) { transition-delay: 0.25s; }
+        .slide.active .slide-content > *:nth-child(2) { transition-delay: 0.4s; }
+        .slide.active .slide-content > *:nth-child(3) { transition-delay: 0.55s; }
+        .slide.active .slide-content > *:nth-child(4) { transition-delay: 0.7s; }
+
+        .slide-label { color: #D7DFC9; font-size: 13px; font-weight: bold; letter-spacing: 3px; margin-bottom: 14px; }
+        .slide-title { font-size: 54px; line-height: 1.15; margin-bottom: 18px; }
+        .slide-title span { color: #C9D8B2; }
+        .slide-text { font-size: 17px; color: #EEF1E8; margin-bottom: 28px; max-width: 520px; }
+        .slide-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-white { background: #F8F6F0; color: #40583D; }
+        .btn-white:hover { background: #D7DFC9; }
+        .btn-outline { background: transparent; border: 2px solid rgba(255, 255, 255, 0.85); color: #fff; padding: 12px 26px; }
+        .btn-outline:hover { background: rgba(255, 255, 255, 0.15); }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 22px;
+            left: 0;
+            right: 0;
+            z-index: 5;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .slider-dots button {
+            width: 10px;
+            height: 10px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            padding: 0;
+            transition: 0.4s;
+        }
+        .slider-dots button.active { width: 32px; background: #fff; }
+
+        @media (max-width: 900px) {
+            .slide-content { padding: 0 64px; }
+            .slide-title { font-size: 42px; }
+        }
+        @media (max-width: 600px) {
+            .slider { border-radius: 20px; height: 470px; }
+            .slide::after { background: linear-gradient(180deg, rgba(35, 52, 34, 0.45) 0%, rgba(35, 52, 34, 0.88) 100%); }
+            .slide { align-items: flex-end; padding-bottom: 60px; }
+            .slide-content { padding: 0 26px; }
+            .slide-title { font-size: 31px; margin-bottom: 12px; }
+            .slide-text { font-size: 15px; margin-bottom: 20px; }
+            .btn { padding: 12px 22px; }
+            .btn-outline { padding: 10px 20px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .slide, .slide-bg img, .slide-content > * { transition: none; }
+        }
+        .small-label {
+            color: #82916E;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+
+        /* Ilustrasi banner (khusus Cart, supaya berbeda dari halaman lain) */
+        .slide-bg .illus { position: absolute; right: 3%; top: 50%; transform: translateY(-52%); height: 84%; width: auto; max-width: 56%; }
+        .slide .illus { opacity: 0; transition: opacity 0.9s ease 0.2s, transform 1.2s ease 0.2s; }
+        .slide.active .illus { opacity: 1; }
+        @media (max-width: 600px) {
+            .slide-bg .illus { right: 50%; transform: translate(50%, 0); top: 6%; height: 46%; max-width: 92%; }
+        }
+
+        /* ========================= INFO BAR (melayang di bawah banner) ========================= */
+        .float-bar { position: relative; z-index: 6; margin-top: -44px; padding-bottom: 50px; }
+        .float-grid {
+            display: grid;
+            background: #FFFFFF;
+            border-radius: 20px;
+            box-shadow: 0 14px 40px rgba(52, 70, 52, 0.14);
+            overflow: hidden;
+        }
+        .float-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 22px 24px;
+            border-right: 1px solid #EFECE3;
+        }
+        .float-item:last-child { border-right: none; }
+        .float-icon {
+            flex: 0 0 48px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #E5E8DC;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .float-icon svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: #40583D;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .float-item h3 { font-size: 15px; color: #40583D; line-height: 1.3; }
+        .float-item p { font-size: 13px; color: #77786F; line-height: 1.4; }
+        .slider-dots { bottom: 62px; }
+        @media (max-width: 900px) {
+            .float-grid { grid-template-columns: repeat(2, 1fr) !important; }
+            .float-item:nth-child(2) { border-right: none; }
+            .float-item:nth-child(-n+2) { border-bottom: 1px solid #EFECE3; }
+            .float-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+        }
+        @media (max-width: 600px) {
+            .float-bar { margin-top: 18px; padding-bottom: 36px; }
+            .slider-dots { bottom: 22px; }
+            .float-item { flex-direction: column; text-align: center; gap: 8px; padding: 18px 12px; }
+            .float-item p { font-size: 12px; }
+        }
+
+        .small-label {
+            color: #82916E;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        /* ========================= CART LAYOUT ========================= */
+        .cart-section { padding: 20px 0 90px; scroll-margin-top: 90px; background-image: var(--leaf-dark); }
+        #checkout { scroll-margin-top: 100px; }
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .panel {
+            background: #fff;
+            border-radius: 16px;
+            padding: 26px;
+            box-shadow: 0 4px 15px rgba(52, 70, 52, 0.06);
+        }
+        .panel-title {
+            font-size: 20px;
+            color: #40583D;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .clear-btn {
+            background: none;
+            border: none;
+            color: #B4574B;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .clear-btn:hover { color: #8c3f35; }
+
+        /* ---------- ITEM ROW ---------- */
+        .cart-item {
+            display: grid;
+            grid-template-columns: 92px 1fr auto;
+            gap: 16px;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #EFECE3;
+        }
+        .cart-item:first-child { padding-top: 0; }
+        .cart-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+        .item-thumb {
+            width: 92px;
+            height: 92px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #E5E8DC, #C9D4B8);
+            color: #40583D;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+        }
+        .item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+        .item-category {
+            font-size: 10px;
+            color: #82916E;
+            letter-spacing: 2px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .item-name { font-size: 17px; color: #40583D; margin: 2px 0; }
+        .item-price { font-size: 14px; color: #77786F; }
+
+        .qty-box {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #D9DDCD;
+            border-radius: 30px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .qty-box button {
+            width: 34px;
+            height: 34px;
+            border: none;
+            background: transparent;
+            color: #40583D;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .qty-box button:hover { background: #E5E8DC; }
+        .qty-box span { min-width: 30px; text-align: center; font-weight: bold; font-size: 14px; }
+
+        .item-right { text-align: right; }
+        .item-total { font-weight: bold; color: #40583D; font-size: 16px; }
+        .remove-btn {
+            margin-top: 10px;
+            background: none;
+            border: none;
+            color: #B4574B;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .remove-btn:hover { text-decoration: underline; }
+
+        .add-more {
+            display: inline-block;
+            margin-top: 22px;
+            border: 1px dashed #82916E;
+            color: #40583D;
+            padding: 11px 22px;
+            border-radius: 30px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .add-more:hover { background: #E5E8DC; }
+
+        /* ---------- EMPTY ---------- */
+        .empty-cart { text-align: center; padding: 50px 10px; color: #77786F; }
+        .empty-cart .icon { font-size: 52px; margin-bottom: 10px; }
+        .empty-cart h3 { color: #40583D; margin-bottom: 8px; }
+        .empty-cart a {
+            display: inline-block;
+            margin-top: 18px;
+            background: #40583D;
+            color: #fff;
+            padding: 12px 26px;
+            border-radius: 30px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .empty-cart a:hover { background: #687D5B; }
+
+        /* ---------- CHECKOUT FORM ---------- */
+        .checkout { position: sticky; top: 100px; }
+
+        .field { margin-bottom: 16px; }
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            color: #40583D;
+            margin-bottom: 6px;
+        }
+        .field input[type="text"],
+        .field textarea {
+            width: 100%;
+            border: 1px solid #D9DDCD;
+            background: #FCFBF7;
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 14px;
+            color: #344634;
+            outline: none;
+            transition: 0.2s;
+        }
+        .field textarea { resize: vertical; min-height: 70px; }
+        .field input:focus,
+        .field textarea:focus { border-color: #82916E; background: #fff; }
+        .field.error input,
+        .field.error textarea { border-color: #B4574B; }
+        .error-text { display: none; color: #B4574B; font-size: 12px; margin-top: 4px; }
+        .field.error .error-text { display: block; }
+
+        .order-types { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .order-types input { position: absolute; opacity: 0; pointer-events: none; }
+        .order-types label {
+            margin: 0;
+            text-align: center;
+            border: 1px solid #D9DDCD;
+            border-radius: 10px;
+            padding: 10px 4px;
+            font-size: 13px;
+            font-weight: normal;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #344634;
+        }
+        .order-types input:checked + label {
+            background: #40583D;
+            border-color: #40583D;
+            color: #fff;
+        }
+        .order-types input:focus-visible + label { outline: 2px solid #82916E; outline-offset: 2px; }
+
+        .summary-lines { border-top: 1px solid #EFECE3; margin-top: 8px; padding-top: 16px; }
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #77786F;
+            margin-bottom: 8px;
+        }
+        .summary-line.total {
+            font-size: 19px;
+            font-weight: bold;
+            color: #40583D;
+            margin: 14px 0 18px;
+        }
+
+        .wa-button {
+            width: 100%;
+            border: none;
+            background: #25A244;
+            color: #fff;
+            padding: 15px 20px;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+        .wa-button:hover { background: #1c8a37; }
+        .wa-button:disabled { background: #B9C2B0; cursor: not-allowed; }
+        .wa-button svg { width: 22px; height: 22px; fill: currentColor; }
+
+        .note { font-size: 12px; color: #77786F; margin-top: 12px; text-align: center; }
+
+        .config-warning {
+            display: none;
+            background: #FFF4D6;
+            border: 1px solid #F0D58A;
+            color: #7A5B0B;
+            font-size: 12px;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+        }
+
+        /* ---------- SENT BOX ---------- */
+        .sent-box {
+            display: none;
+            background: #EAF1DC;
+            border: 1px solid #C9D4B8;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-top: 16px;
+            font-size: 13px;
+            color: #40583D;
+        }
+        .sent-box button {
+            margin-top: 8px;
+            background: #40583D;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            padding: 8px 16px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* ========================= FOOTER ========================= */
+        .footer { background-color: #344634; color: white; padding: 60px 0 25px; }
+        .footer-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-logo { font-size: 26px; font-weight: bold; margin-bottom: 15px; }
+        .footer-logo span { color: #B8C7A5; }
+        .footer-about p { color: #D5DDD0; font-size: 14px; max-width: 300px; }
+        .footer-column h3 { font-size: 16px; margin-bottom: 18px; }
+        .footer-column a, .footer-column p {
+            display: block;
+            color: #D5DDD0;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .footer-column a:hover { color: white; }
+        .footer-bottom {
+            border-top: 1px solid #647260;
+            padding-top: 20px;
+            text-align: center;
+            color: #D5DDD0;
+            font-size: 13px;
+        }
+
+        /* ========================= RESPONSIVE ========================= */
+        @media (max-width: 900px) {
+            .nav-menu { gap: 15px; }
+            .nav-menu a { font-size: 12px; }
+            .cart-layout { grid-template-columns: 1fr; }
+            .checkout { position: static; }
+            .footer-container { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .navbar { flex-direction: column; gap: 15px; }
+            .nav-menu { flex-wrap: wrap; justify-content: center; gap: 12px; }
+            .page-hero { padding: 20px 0 0; }
+            .panel { padding: 20px 16px; }
+            .cart-item { grid-template-columns: 74px 1fr; }
+            .item-thumb { width: 74px; height: 74px; }
+            .item-right {
+                grid-column: 1 / -1;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                text-align: left;
+            }
+            .remove-btn { margin-top: 0; }
+            .footer-container { grid-template-columns: 1fr; gap: 25px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ========================= HEADER ========================= -->
+    <header>
+        <div class="container navbar">
+            <a href="index.html" class="logo">Matcha<span>Better</span></a>
+            <nav class="nav-menu">
+                <a href="index.html">Home</a>
+                <a href="menu.html">Menu</a>
+                <a href="articles.html">Articles</a>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+                <a href="cart.html" class="cart-button">Cart 🛒<span class="cart-count" id="nav-count">0</span></a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ========================= HERO ========================= -->
+    <section class="page-hero">
+        <div class="container">
+            <div class="slider" id="slider" role="region" aria-roledescription="carousel" aria-label="Matcha Better order highlights">
+
+                <!-- Slide 1 -->
+                <div class="slide active">
+                    <div class="slide-bg"><img src="images/banners/cart-1.jpg" data-n="1" alt="" onerror="bannerFallback(this)"></div>
+                    <div class="slide-content">
+                        <div class="slide-label">ALMOST THERE</div>
+                        <h1 class="slide-title">Your <span>Cart.</span></h1>
+                        <p class="slide-text">Review your order, fill in your details, and send it to us through WhatsApp.</p>
+                        <div class="slide-buttons">
+                            <a href="#checkout" class="btn btn-white">Go to Checkout</a>
+                            <a href="menu.html" class="btn btn-outline">Add More Items</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 2 -->
+                <div class="slide">
+                    <div class="slide-bg"><img src="images/banners/cart-2.jpg" data-n="2" alt="" onerror="bannerFallback(this)"></div>
+                    <div class="slide-content">
+                        <div class="slide-label">FRESHLY MADE FOR YOU</div>
+                        <h2 class="slide-title">Don't Forget a <span>Sweet Treat</span></h2>
+                        <p class="slide-text">Pair your matcha with a croissant, cookie, or slice of cake for the perfect moment.</p>
+                        <div class="slide-buttons">
+                            <a href="menu.html" class="btn btn-white">Browse the Menu</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 3 -->
+                <div class="slide">
+                    <div class="slide-bg"><img src="images/banners/cart-3.jpg" data-n="3" alt="" onerror="bannerFallback(this)"></div>
+                    <div class="slide-content">
+                        <div class="slide-label">PICKUP OR DELIVERY</div>
+                        <h2 class="slide-title">Your Order, <span>Your Way</span></h2>
+                        <p class="slide-text">Pick it up at our cafe in Sukoharjo, or have it delivered. We will confirm the delivery fee on WhatsApp.</p>
+                        <div class="slide-buttons">
+                            <a href="#checkout" class="btn btn-white">Choose Order Type</a>
+                            <a href="contact.html" class="btn btn-outline">Find Us</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 4 -->
+                <div class="slide">
+                    <div class="slide-bg"><img src="images/banners/cart-4.jpg" data-n="4" alt="" onerror="bannerFallback(this)"></div>
+                    <div class="slide-content">
+                        <div class="slide-label">NEED HELP?</div>
+                        <h2 class="slide-title">We Are Happy <span>to Help</span></h2>
+                        <p class="slide-text">Questions about your order? Send us a message and we will get back to you as soon as we can.</p>
+                        <div class="slide-buttons">
+                            <a href="contact.html" class="btn btn-white">Contact Us</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="slider-dots" id="sliderDots"></div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================= INFO BAR (melayang di bawah banner) ========================= -->
+    <section class="float-bar">
+        <div class="container">
+            <div class="float-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="float-item">
+                    <div class="float-icon"><svg viewBox="0 0 24 24"><path d="M6 8H18L19 21H5L6 8Z"/><path d="M9 8V6A3 3 0 0 1 15 6V8"/></svg></div>
+                    <div><h3>Pickup or Delivery</h3><p>Choose at checkout</p></div>
+                </div>
+                <div class="float-item">
+                    <div class="float-icon"><svg viewBox="0 0 24 24"><path d="M21 11.5A8.5 8.5 0 0 1 8.4 19L3 20.5L4.6 15.3A8.5 8.5 0 1 1 21 11.5Z"/></svg></div>
+                    <div><h3>Order via WhatsApp</h3><p>Sent in a few taps</p></div>
+                </div>
+                <div class="float-item">
+                    <div class="float-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7V12L15 14"/></svg></div>
+                    <div><h3>Open Every Day</h3><p>10.00 AM - 9.00 PM</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================= CART ========================= -->
+    <section class="cart-section">
+        <div class="container cart-layout">
+
+            <!-- DAFTAR PESANAN -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>Order Items</span>
+                    <button class="clear-btn" id="clear-btn" type="button">Clear cart</button>
+                </div>
+
+                <div id="cart-list"></div>
+
+                <a href="menu.html" class="add-more" id="add-more">+ Add more items</a>
+            </div>
+
+            <!-- FORM CHECKOUT -->
+            <div class="panel checkout" id="checkout">
+                <div class="panel-title">Order Details</div>
+
+                <div class="config-warning" id="config-warning">
+                    ⚠ Nomor WhatsApp belum diisi. Ubah <b>WA_NUMBER</b> di bagian JavaScript.
+                </div>
+
+                <div class="field" id="field-name">
+                    <label for="cust-name">Your name</label>
+                    <input type="text" id="cust-name" placeholder="e.g. Rina" autocomplete="name">
+                    <div class="error-text">Please enter your name.</div>
+                </div>
+
+                <div class="field">
+                    <label>Order type</label>
+                    <div class="order-types">
+                        <div>
+                            <input type="radio" name="order-type" id="type-takeaway" value="Takeaway (ambil sendiri)" checked>
+                            <label for="type-takeaway">Pickup</label>
+                        </div>
+                        <div>
+                            <input type="radio" name="order-type" id="type-delivery" value="Delivery">
+                            <label for="type-delivery">Delivery</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field" id="field-address" style="display:none;">
+                    <label for="cust-address">Delivery address</label>
+                    <textarea id="cust-address" placeholder="Street, house number, landmark"></textarea>
+                    <div class="error-text">Please enter your delivery address.</div>
+                </div>
+
+                <div class="field">
+                    <label for="cust-note">Notes (optional)</label>
+                    <textarea id="cust-note" placeholder="e.g. less sugar, no ice"></textarea>
+                </div>
+
+                <div class="summary-lines">
+                    <div class="summary-line"><span>Items</span><span id="sum-items">0</span></div>
+                    <div class="summary-line"><span>Subtotal</span><span id="sum-subtotal">Rp0</span></div>
+                    <div class="summary-line total"><span>Total</span><span id="sum-total">Rp0</span></div>
+                </div>
+
+                <button class="wa-button" id="wa-button" type="button" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.22-8.23 8.22Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>
+                    Order via WhatsApp
+                </button>
+
+                <p class="note">Your order will open in WhatsApp. Please press <b>Send</b> there to confirm it with us.</p>
+
+                <div class="sent-box" id="sent-box">
+                    ✓ WhatsApp has been opened with your order. Once you've sent it, you can clear your cart.
+                    <br><button type="button" id="sent-clear">Clear cart now</button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ========================= FOOTER ========================= -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-container">
+
+                <div class="footer-about">
+                    <div class="footer-logo">Matcha<span>Better</span></div>
+                    <p>
+                        Better Matcha, Better Moments.
+                        Bringing happiness and comfort
+                        through every cup of matcha.
+                    </p>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <a href="index.html">Home</a>
+                    <a href="menu.html">Menu</a>
+                    <a href="articles.html">Articles</a>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Information</h3>
+                    <a href="about.html">About Us</a>
+                    <a href="contact.html">Contact</a>
+                    <a href="cart.html">My Cart</a>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Contact Us</h3>
+                    <p>📍 Jl. Ir. Soekarno No. 69, Madegondo, Sukoharjo</p>
+                    <p>📧 matchabetter@email.com</p>
+                    <p>🕒 10.00 AM - 9.00 PM</p>
+                    <p>📱 Instagram: @matchabetter</p>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <p>© 2026 Matcha Better. All Rights Reserved.</p>
+                <p>Better Matcha, Better Moments.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================= JAVASCRIPT ========================= -->
+    <script>
+        var BANNER_EXT = ['jpg','jpeg','png','webp','JPG','JPEG','PNG','WEBP'];
+        function bannerFallback(img) {
+            var i = Number(img.getAttribute('data-i') || 0) + 1;
+            if (i < BANNER_EXT.length) {
+                img.setAttribute('data-i', i);
+                img.src = 'images/banners/cart-' + img.getAttribute('data-n') + '.' + BANNER_EXT[i];
+            } else { img.onerror = null; img.remove(); }
+        }
+    </script>
+    <script>
+        /* ------------------------------------------------------------
+           PENGATURAN
+           Ganti dengan nomor WhatsApp kafe.
+           Format: kode negara + nomor TANPA "+", spasi, atau tanda "-".
+           Contoh nomor 0812-3456-7890  ->  '6281234567890'
+        ------------------------------------------------------------ */
+        const WA_NUMBER = '6281392374002';
+
+        const CART_KEY = 'matchaBetterCart';   // sama dengan menu.html
+
+        /* ---------- HELPER ---------- */
+        const rupiah = (n) => 'Rp' + Number(n).toLocaleString('id-ID');
+        const $ = (id) => document.getElementById(id);
+
+        const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+
+        function getCart() {
+            try {
+                const data = JSON.parse(localStorage.getItem(CART_KEY));
+                return Array.isArray(data) ? data : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveCart(cart) {
+            localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        }
+
+        const keyOf = (item) => item.id || item.name;
+
+        /* ---------- RENDER KERANJANG ---------- */
+        function render() {
+            const cart = getCart().filter(i => i && i.qty > 0);
+            const list = $('cart-list');
+
+            const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+            const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+
+            // Ringkasan
+            $('nav-count').textContent = totalQty;
+            $('sum-items').textContent = totalQty;
+            $('sum-subtotal').textContent = rupiah(total);
+            $('sum-total').textContent = rupiah(total);
+            $('wa-button').disabled = cart.length === 0;
+            $('clear-btn').style.display = cart.length ? '' : 'none';
+            $('add-more').style.display = cart.length ? '' : 'none';
+
+            if (!cart.length) {
+                list.innerHTML = `
+                    <div class="empty-cart">
+                        <div class="icon">🍵</div>
+                        <h3>Your cart is empty</h3>
+                        <p>Looks like you haven't picked anything yet.</p>
+                        <a href="menu.html">Browse Menu</a>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = cart.map(item => {
+                const k = esc(keyOf(item));
+                const initials = esc(item.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase());
+                const thumb = item.image
+                    ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" onerror="this.parentNode.textContent='${initials}'">`
+                    : initials;
+
+                return `
+                <div class="cart-item" data-key="${k}">
+                    <div class="item-thumb">${thumb}</div>
+
+                    <div>
+                        <div class="item-category">${esc(item.category || '')}</div>
+                        <h3 class="item-name">${esc(item.name)}</h3>
+                        <div class="item-price">${rupiah(item.price)}</div>
+                        <div class="qty-box">
+                            <button type="button" data-action="dec" aria-label="Decrease quantity">−</button>
+                            <span>${item.qty}</span>
+                            <button type="button" data-action="inc" aria-label="Increase quantity">+</button>
+                        </div>
+                    </div>
+
+                    <div class="item-right">
+                        <div class="item-total">${rupiah(item.price * item.qty)}</div>
+                        <button type="button" class="remove-btn" data-action="remove">Remove</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        /* ---------- UBAH JUMLAH / HAPUS ---------- */
+        $('cart-list').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+
+            const row = btn.closest('.cart-item');
+            const key = row.dataset.key;
+            let cart = getCart();
+            const item = cart.find(i => keyOf(i) === key);
+            if (!item) return;
+
+            const action = btn.dataset.action;
+            if (action === 'inc') item.qty++;
+            if (action === 'dec') item.qty--;
+            if (action === 'remove') item.qty = 0;
+
+            cart = cart.filter(i => i.qty > 0);
+            saveCart(cart);
+            render();
+        });
+
+        function clearCart() {
+            saveCart([]);
+            $('sent-box').style.display = 'none';
+            render();
+        }
+
+        $('clear-btn').addEventListener('click', () => {
+            if (confirm('Remove all items from your cart?')) clearCart();
+        });
+        $('sent-clear').addEventListener('click', clearCart);
+
+        /* ---------- FORM: TIPE PESANAN ---------- */
+        const typeInputs = document.querySelectorAll('input[name="order-type"]');
+
+        function selectedType() {
+            return document.querySelector('input[name="order-type"]:checked').value;
+        }
+
+        function updateTypeFields() {
+            const type = selectedType();
+            $('field-address').style.display = type === 'Delivery' ? '' : 'none';
+        }
+        typeInputs.forEach(r => r.addEventListener('change', updateTypeFields));
+
+        /* ---------- VALIDASI ---------- */
+        function setError(fieldId, hasError) {
+            $(fieldId).classList.toggle('error', hasError);
+            return !hasError;
+        }
+
+        function validate() {
+            const type = selectedType();
+            let ok = true;
+
+            ok = setError('field-name', !$('cust-name').value.trim()) && ok;
+            if (type === 'Delivery') ok = setError('field-address', !$('cust-address').value.trim()) && ok;
+
+            return ok;
+        }
+
+        ['cust-name', 'cust-address'].forEach(id => {
+            $(id).addEventListener('input', () => $(id).closest('.field').classList.remove('error'));
+        });
+
+        /* ---------- KIRIM KE WHATSAPP ---------- */
+        function buildMessage(cart) {
+            const type = selectedType();
+            const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+
+            const lines = [];
+            lines.push('*PESANAN BARU - MATCHA BETTER*');
+            lines.push('');
+            lines.push('Nama: ' + $('cust-name').value.trim());
+            lines.push('Tipe pesanan: ' + type);
+            if (type === 'Delivery') lines.push('Alamat: ' + $('cust-address').value.trim());
+            lines.push('');
+            lines.push('*Pesanan:*');
+            cart.forEach((item, idx) => {
+                lines.push(`${idx + 1}. ${item.name} x${item.qty} = ${rupiah(item.price * item.qty)}`);
+            });
+            lines.push('');
+            lines.push('*Total: ' + rupiah(total) + '*');
+
+            const note = $('cust-note').value.trim();
+            if (note) {
+                lines.push('');
+                lines.push('Catatan: ' + note);
+            }
+
+            if (type === 'Delivery') {
+                lines.push('');
+                lines.push('(Ongkir mohon dikonfirmasi ya)');
+            }
+
+            lines.push('');
+            lines.push('Terima kasih!');
+            return lines.join('\n');
+        }
+
+        $('wa-button').addEventListener('click', () => {
+            const cart = getCart().filter(i => i && i.qty > 0);
+            if (!cart.length) return;
+
+            if (!/^\d{9,15}$/.test(WA_NUMBER)) {
+                $('config-warning').style.display = 'block';
+                $('config-warning').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            if (!validate()) {
+                const firstError = document.querySelector('.field.error');
+                if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            const url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(buildMessage(cart));
+            window.open(url, '_blank', 'noopener');
+            $('sent-box').style.display = 'block';
+        });
+
+        /* ---------- INIT ---------- */
+        if (!/^\d{9,15}$/.test(WA_NUMBER)) $('config-warning').style.display = 'block';
+        updateTypeFields();
+        render();
+
+        // Sinkronkan jika keranjang diubah dari tab lain
+        window.addEventListener('storage', (e) => { if (e.key === CART_KEY) render(); });
+    </script>
+
+    <!-- ========================= BANNER SCRIPT ========================= -->
+    <script>
+        (function () {
+            const slider = document.getElementById('slider');
+            const slides = Array.from(slider.querySelectorAll('.slide'));
+            const dotsBox = document.getElementById('sliderDots');
+            const INTERVAL = 3500;            // ganti kecepatan geser (milidetik)
+            let current = 0;
+            let timer = null;
+
+            const dots = slides.map(function (_, i) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+                b.addEventListener('click', function () { show(i); restart(); });
+                dotsBox.appendChild(b);
+                return b;
+            });
+
+            function show(n) {
+                current = (n + slides.length) % slides.length;
+                slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+                dots.forEach(function (d, i) { d.classList.toggle('active', i === current); });
+            }
+            function start() {
+                if (timer) return;
+                timer = setInterval(function () { show(current + 1); }, INTERVAL);
+            }
+            function stop() { clearInterval(timer); timer = null; }
+            function restart() { stop(); start(); }
+
+
+            let startX = 0;
+            slider.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; stop(); }, { passive: true });
+            slider.addEventListener('touchend', function (e) {
+                const dx = e.changedTouches[0].clientX - startX;
+                if (Math.abs(dx) > 50) show(dx < 0 ? current + 1 : current - 1);
+                start();
+            }, { passive: true });
+
+            document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+
+            // Tombol "Start Reading": turun ke daftar artikel
+            slider.querySelectorAll('[data-scroll]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById(btn.getAttribute('data-scroll')).scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+
+            show(0);
+            start();
+            // Langsung bergerak begitu halaman dibuka
+            setTimeout(function () { if (current === 0) { show(1); restart(); } }, 1500);
+            window.addEventListener('pageshow', function () { start(); });
+        })();
+    </script>
+
+
+    <!-- ========================= ILUSTRASI BANNER (khusus halaman Cart) ========================= -->
+    <script>
+        (function () {
+            const GREEN = '#8DB255', MILK = '#F7F2E7';
+            const leaf = (x, y, r, s, o) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" opacity="${o || 0.6}"><path d="M0 -40C22 -22 24 12 0 40C-24 12 -22 -22 0 -40Z" fill="#C9D8B2"/><path d="M0 -34V34" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/></g>`;
+            const base = (inner) => `<svg class="illus" viewBox="0 0 560 420" aria-hidden="true">
+                <circle cx="290" cy="215" r="200" fill="#fff" opacity=".09"/>
+                <circle cx="480" cy="80" r="62" fill="#C9D8B2" opacity=".16"/>
+                <circle cx="70" cy="340" r="44" fill="#fff" opacity=".08"/>
+                ${leaf(60, 90, -25, 1.1)}${leaf(520, 330, 35, 0.9)}${leaf(500, 190, 70, 0.6, 0.45)}
+                <ellipse cx="280" cy="352" rx="230" ry="20" fill="#000" opacity=".16"/>
+                ${inner}</svg>`;
+
+            const glass = (id, cx, bottom, s, layers, extra) => {
+                const tx = cx - 200 * s, ty = bottom - 246 * s;
+                return `<g transform="translate(${tx} ${ty}) scale(${s})">
+                    <defs><clipPath id="${id}"><path d="M150 60H250L240 238Q200 246 160 238Z"/></clipPath></defs>
+                    <g clip-path="url(#${id})">${layers.map(([y, c]) => `<rect x="140" y="${y}" width="120" height="200" fill="${c}"/>`).join('')}
+                        <g fill="#fff" opacity=".35"><rect x="162" y="72" width="30" height="30" rx="6" transform="rotate(12 177 87)"/><rect x="205" y="85" width="30" height="30" rx="6" transform="rotate(-15 220 100)"/><rect x="170" y="125" width="28" height="28" rx="6" transform="rotate(20 184 139)"/></g></g>
+                    <path d="M150 60H250L240 238Q200 246 160 238Z" fill="#fff" opacity=".12"/>
+                    <path d="M150 60H250L240 238Q200 246 160 238Z" fill="none" stroke="#fff" stroke-width="4" opacity=".85"/>
+                    <path d="M162 80L168 215" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+                    <rect x="214" y="18" width="10" height="150" rx="5" fill="#F4F1E8" transform="rotate(7 219 90)"/>${extra || ''}</g>`;
+            };
+            const berry = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -4Q-18 -2 -16 16Q-9 34 0 38Q9 34 16 16Q18 -2 0 -4Z" fill="#E5384F"/><path d="M-11 -4L0 -16L11 -4L0 1Z" fill="#4E8A3E"/></g>`;
+            const cookie = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#9DB36B" stroke="#7F9A55" stroke-width="5"/><g fill="#F7F2E7"><circle cx="${cx - r * .35}" cy="${cy - r * .3}" r="5"/><circle cx="${cx + r * .3}" cy="${cy - r * .1}" r="4"/><circle cx="${cx - r * .1}" cy="${cy + r * .4}" r="5"/></g><g fill="#4B3A2A"><circle cx="${cx + r * .1}" cy="${cy - r * .45}" r="3.5"/><circle cx="${cx - r * .45}" cy="${cy + r * .15}" r="3.5"/><circle cx="${cx + r * .45}" cy="${cy + r * .35}" r="3.5"/></g>`;
+            const croissant = () => {
+                const seg = [[105, 205, -62, 24, 40], [145, 165, -34, 30, 48], [200, 148, 0, 36, 54], [255, 165, 34, 30, 48], [295, 205, 62, 24, 40]];
+                return `<g transform="translate(-45 -40) scale(1.5)"><g stroke="#C98A3C" stroke-width="3">${seg.map(([x, y, a, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#DCA855" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g>
+                    <path d="M118 185Q200 100 282 185" fill="none" stroke="${GREEN}" stroke-width="12" stroke-linecap="round" stroke-dasharray="26 10"/></g>`;
+            };
+            const heart = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 28C-34 4 -44 -22 -26 -36C-12 -46 0 -36 0 -26C0 -36 12 -46 26 -36C44 -22 34 4 0 28Z" fill="${c}"/>`;
+
+            const scenes = [
+                // 1: minuman
+                base(glass('g1', 150, 338, 1.1, [[60, GREEN], [120, MILK]]) +
+                     glass('g2', 300, 338, 1.35, [[60, GREEN], [105, MILK], [165, '#EF7C98']], berry(262, 52, 1.1)) +
+                     glass('g3', 450, 338, 1.0, [[60, GREEN], [105, MILK], [165, '#F6B73C']])),
+                // 2: camilan manis
+                base(`<ellipse cx="280" cy="335" rx="235" ry="34" fill="#fff"/><ellipse cx="280" cy="331" rx="195" ry="24" fill="#F1EEE4"/>` +
+                     `<g transform="translate(0 -2)">${croissant()}</g>` +
+                     `<g transform="translate(70 40)">${cookie(380, 245, 46)}${cookie(330, 275, 38)}</g>` +
+                     `<ellipse cx="95" cy="305" rx="48" ry="34" fill="#B5D08A"/><ellipse cx="95" cy="292" rx="28" ry="10" fill="#fff" opacity=".35"/>`),
+                // 3: pickup / delivery
+                base(`<g><path d="M205 175L222 340H318L335 175Z" fill="#F4F1E8"/><path d="M212 235L329 235L324 295L218 295Z" fill="#C9D8B2"/><g transform="translate(271 265) scale(.55)"><path d="M0 -40C22 -22 24 12 0 40C-24 12 -22 -22 0 -40Z" fill="#40583D"/></g>
+                        <rect x="195" y="150" width="150" height="28" rx="12" fill="#fff"/><rect x="215" y="128" width="110" height="26" rx="12" fill="#F4F1E8"/><rect x="262" y="108" width="12" height="26" rx="5" fill="#E8E4D6"/></g>
+                      <g><rect x="365" y="190" width="150" height="150" rx="6" fill="#D9B98A"/><path d="M365 190L440 232L515 190Z" fill="#C9A06E"/><path d="M405 190C405 150 475 150 475 190" fill="none" stroke="#A98456" stroke-width="7" stroke-linecap="round"/>
+                        <g transform="translate(440 285) scale(.8)"><path d="M0 -40C22 -22 24 12 0 40C-24 12 -22 -22 0 -40Z" fill="#40583D"/><path d="M0 -30V30" stroke="#D9B98A" stroke-width="3" fill="none"/></g></g>`),
+                // 4: bantuan / chat
+                base(`<path d="M120 100H400A40 40 0 0 1 440 140V240A40 40 0 0 1 400 280H250L190 330V280H120A40 40 0 0 1 80 240V140A40 40 0 0 1 120 100Z" fill="#F8F6F0"/>
+                      <circle cx="190" cy="190" r="13" fill="${GREEN}"/><circle cx="260" cy="190" r="13" fill="${GREEN}"/><circle cx="330" cy="190" r="13" fill="${GREEN}"/>
+                      <path d="M360 262H490A34 34 0 0 1 524 296V330A34 34 0 0 1 490 364H440L410 392V364H360A34 34 0 0 1 326 330V296A34 34 0 0 1 360 262Z" fill="#C9D8B2"/>
+                      ${heart(425, 318, 0.9, '#40583D')}`)
+            ];
+
+            document.querySelectorAll('#slider .slide-bg').forEach(function (bg, i) {
+                bg.insertAdjacentHTML('afterbegin', scenes[i] || '');
+            });
+        })();
+    </script>
+
+</body>
+</html>

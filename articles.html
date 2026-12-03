@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Articles | Matcha Better</title>
+
+    <style>
+        /* ========================= GENERAL ========================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --leaf-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='0.16' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M34 22C52 33 54 55 34 78C14 55 16 33 34 22Z'/%3E%3Cpath d='M34 34V72'/%3E%3Cg transform='rotate(62 112 112)'%3E%3Cpath d='M112 88C130 99 132 121 112 144C92 121 94 99 112 88Z'/%3E%3Cpath d='M112 100V138'/%3E%3C/g%3E%3Ccircle cx='126' cy='30' r='3'/%3E%3Ccircle cx='24' cy='122' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+            --leaf-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%2340583D' stroke-opacity='0.09' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M34 22C52 33 54 55 34 78C14 55 16 33 34 22Z'/%3E%3Cpath d='M34 34V72'/%3E%3Cg transform='rotate(62 112 112)'%3E%3Cpath d='M112 88C130 99 132 121 112 144C92 121 94 99 112 88Z'/%3E%3Cpath d='M112 100V138'/%3E%3C/g%3E%3Ccircle cx='126' cy='30' r='3'/%3E%3Ccircle cx='24' cy='122' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #F8F6F0;
+            color: #344634;
+            line-height: 1.6;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        img { display: block; }
+        button { font-family: inherit; }
+
+        .container { width: 90%; max-width: 1200px; margin: auto; }
+
+        /* ========================= NAVBAR ========================= */
+        header {
+            background-color: #F8F6F0;
+            padding: 20px 0;
+            border-bottom: 1px solid #E5E2D8;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 26px; font-weight: bold; color: #40583D; letter-spacing: 1px; }
+        .logo span { color: #91A17D; }
+        .nav-menu { display: flex; align-items: center; gap: 28px; }
+        .nav-menu a { font-size: 14px; color: #40583D; transition: 0.3s; }
+        .nav-menu a:hover { color: #91A17D; }
+        .cart-button {
+            background-color: #40583D;
+            color: white !important;
+            padding: 10px 18px;
+            border-radius: 30px;
+        }
+        .cart-button:hover { background-color: #687D5B; }
+
+        /* ========================= HERO ========================= */
+        .page-hero { padding: 30px 0 0; }
+
+        /* Banner slider (gaya Home) */
+        .slider {
+            position: relative;
+            height: clamp(430px, 50vw, 540px);
+            border-radius: 28px;
+            overflow: hidden;
+            background: #344634;
+            box-shadow: 0 14px 40px rgba(52, 70, 52, 0.18);
+            text-align: left;
+        }
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.9s ease, visibility 0.9s;
+        }
+        .slide.active { opacity: 1; visibility: visible; z-index: 1; }
+
+        .slide-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                var(--leaf-light),
+                radial-gradient(circle at 78% 22%, rgba(201, 216, 178, 0.45), transparent 45%),
+                radial-gradient(circle at 15% 85%, rgba(130, 145, 110, 0.55), transparent 50%),
+                linear-gradient(135deg, #344634, #5E7A55);
+        }
+        .slide-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.05);
+            transition: transform 7s ease-out;
+        }
+        .slide.active .slide-bg img { transform: scale(1); }
+        .slide::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(35, 52, 34, 0.85) 0%, rgba(35, 52, 34, 0.55) 48%, rgba(35, 52, 34, 0.08) 100%);
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 2;
+            padding: 0 80px;
+            max-width: 680px;
+            color: #fff;
+        }
+        .slide-content > * {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .slide.active .slide-content > * { opacity: 1; transform: none; }
+        .slide.active .slide-content > *:nth-child(1) { transition-delay: 0.25s; }
+        .slide.active .slide-content > *:nth-child(2) { transition-delay: 0.4s; }
+        .slide.active .slide-content > *:nth-child(3) { transition-delay: 0.55s; }
+        .slide.active .slide-content > *:nth-child(4) { transition-delay: 0.7s; }
+
+        .slide-label { color: #D7DFC9; font-size: 13px; font-weight: bold; letter-spacing: 3px; margin-bottom: 14px; }
+        .slide-title { font-size: 54px; line-height: 1.15; margin-bottom: 18px; }
+        .slide-title span { color: #C9D8B2; }
+        .slide-text { font-size: 17px; color: #EEF1E8; margin-bottom: 28px; max-width: 520px; }
+        .slide-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-white { background: #F8F6F0; color: #40583D; }
+        .btn-white:hover { background: #D7DFC9; }
+        .btn-outline { background: transparent; border: 2px solid rgba(255, 255, 255, 0.85); color: #fff; padding: 12px 26px; }
+        .btn-outline:hover { background: rgba(255, 255, 255, 0.15); }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 22px;
+            left: 0;
+            right: 0;
+            z-index: 5;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .slider-dots button {
+            width: 10px;
+            height: 10px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            padding: 0;
+            transition: 0.4s;
+        }
+        .slider-dots button.active { width: 32px; background: #fff; }
+
+        @media (max-width: 900px) {
+            .slide-content { padding: 0 64px; }
+            .slide-title { font-size: 42px; }
+        }
+        @media (max-width: 600px) {
+            .slider { border-radius: 20px; height: 470px; }
+            .slide::after { background: linear-gradient(180deg, rgba(35, 52, 34, 0.45) 0%, rgba(35, 52, 34, 0.88) 100%); }
+            .slide { align-items: flex-end; padding-bottom: 60px; }
+            .slide-content { padding: 0 26px; }
+            .slide-title { font-size: 31px; margin-bottom: 12px; }
+            .slide-text { font-size: 15px; margin-bottom: 20px; }
+            .btn { padding: 12px 22px; }
+            .btn-outline { padding: 10px 20px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .slide, .slide-bg img, .slide-content > * { transition: none; }
+        }
+        .small-label {
+            color: #82916E;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+
+        /* ========================= INFO BAR (melayang di bawah banner) ========================= */
+        .float-bar { position: relative; z-index: 6; margin-top: -44px; padding-bottom: 50px; }
+        .float-grid {
+            display: grid;
+            background: #FFFFFF;
+            border-radius: 20px;
+            box-shadow: 0 14px 40px rgba(52, 70, 52, 0.14);
+            overflow: hidden;
+        }
+        .float-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 22px 24px;
+            border-right: 1px solid #EFECE3;
+        }
+        .float-item:last-child { border-right: none; }
+        .float-icon {
+            flex: 0 0 48px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #E5E8DC;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .float-icon svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: #40583D;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .float-item h3 { font-size: 15px; color: #40583D; line-height: 1.3; }
+        .float-item p { font-size: 13px; color: #77786F; line-height: 1.4; }
+        .slider-dots { bottom: 62px; }
+        @media (max-width: 900px) {
+            .float-grid { grid-template-columns: repeat(2, 1fr) !important; }
+            .float-item:nth-child(2) { border-right: none; }
+            .float-item:nth-child(-n+2) { border-bottom: 1px solid #EFECE3; }
+            .float-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+        }
+        @media (max-width: 600px) {
+            .float-bar { margin-top: 18px; padding-bottom: 36px; }
+            .slider-dots { bottom: 22px; }
+            .float-item { flex-direction: column; text-align: center; gap: 8px; padding: 18px 12px; }
+            .float-item p { font-size: 12px; }
+        }
+
+        /* ========================= COVER (gambar artikel) ========================= */
+        .cover {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cover .leaf {
+            width: 38%;
+            max-width: 160px;
+            fill: rgba(255, 255, 255, 0.45);
+            stroke: rgba(64, 88, 61, 0.35);
+            stroke-width: 1.5;
+        }
+        /* Foto asli menimpa gambar daun. Kalau file foto tidak ada, gambar daun tetap tampil */
+        .cover img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ========================= LIST VIEW ========================= */
+        .articles-section { padding: 0 0 90px; scroll-margin-top: 90px; background-image: var(--leaf-dark); }
+
+        .tag {
+            display: inline-block;
+            font-size: 11px;
+            color: #82916E;
+            letter-spacing: 2px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .read-more { color: #40583D; font-weight: bold; font-size: 14px; }
+
+        /* ========================= BERITA - EDITORIAL GEN Z ========================= */
+        .tag {
+            display: inline-block;
+            font-size: 11px;
+            color: #82916E;
+            letter-spacing: 2px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .read-more { color: #40583D; font-weight: bold; font-size: 14px; }
+
+        .news-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 38px;
+        }
+        .news-head h2 {
+            font-size: clamp(30px, 4vw, 46px);
+            color: #344634;
+            line-height: 1.05;
+            letter-spacing: -1.8px;
+            max-width: 520px;
+        }
+        .news-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 11px;
+            color: #667B58;
+            letter-spacing: 3px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+        .news-label::before {
+            content: "";
+            width: 25px;
+            height: 3px;
+            border-radius: 5px;
+            background: #B5C69A;
+        }
+
+        .search-box { position: relative; width: 300px; max-width: 100%; }
+        .search-box svg {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: #82916E;
+            stroke-width: 2;
+            stroke-linecap: round;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 13px 18px 13px 44px;
+            border: 1px solid #D6DDCA;
+            border-radius: 12px;
+            background: #F8F8F1;
+            font-size: 14px;
+            color: #344634;
+            outline: none;
+            transition: .25s;
+            font-family: inherit;
+        }
+        .search-box input:focus {
+            border-color: #71865D;
+            background: #fff;
+            box-shadow: 5px 5px 0 #DCE5CF;
+        }
+
+        /* Satu artikel utama berukuran besar, tiga artikel lain tersusun di sampingnya */
+        #news-slot {
+            display: grid;
+            grid-template-columns: minmax(0, 1.18fr) minmax(300px, .82fr);
+            grid-auto-flow: row;
+            gap: 22px 30px;
+            align-items: stretch;
+        }
+        .news-page,
+        .news-list { display: contents; }
+
+        .news-feature,
+        .news-item {
+            min-width: 0;
+            color: inherit;
+            text-decoration: none;
+            background: #F7F7EF;
+            border: 1px solid #E4E8DA;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(52, 70, 52, .06);
+            transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+        }
+        .news-feature:hover,
+        .news-item:hover {
+            transform: translateY(-5px);
+            border-color: #B8C8A6;
+            box-shadow: 0 16px 34px rgba(52, 70, 52, .13);
+        }
+
+        .news-feature {
+            grid-column: 1;
+            grid-row: span 3;
+            display: flex;
+            flex-direction: column;
+            align-self: stretch;
+            position: relative;
+            background: #E8EDDE;
+        }
+        .news-feature .cover {
+            width: 100%;
+            height: clamp(270px, 30vw, 410px);
+            aspect-ratio: auto;
+            flex: 0 0 auto;
+            border-radius: 0;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+        .news-feature .cover img {
+            transition: transform .65s cubic-bezier(.2,.7,.2,1);
+        }
+        .news-feature:hover .cover img { transform: scale(1.055); }
+        .news-feature h2 {
+            color: #2F432F;
+            font-size: clamp(24px, 2.6vw, 34px);
+            line-height: 1.18;
+            letter-spacing: -.8px;
+            padding: 24px 27px 10px;
+            transition: color .3s;
+        }
+        .news-feature .meta {
+            padding: 0 27px;
+            margin: 7px 0 0;
+        }
+        .news-feature p {
+            color: #697365;
+            font-size: 14px;
+            line-height: 1.75;
+            padding: 0 27px 26px;
+            margin-top: 13px;
+        }
+
+        .news-item {
+            grid-column: 2;
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+            min-height: 155px;
+            background: #FFFFFF;
+            border-radius: 17px;
+        }
+        .news-item .thumb {
+            width: 39%;
+            min-width: 125px;
+            flex: 0 0 39%;
+            overflow: hidden;
+        }
+        .news-item .cover {
+            width: 100%;
+            height: 100%;
+            min-height: 155px;
+            aspect-ratio: auto;
+            border-radius: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+        .news-item .cover img { transition: transform .55s ease; }
+        .news-item:hover .cover img { transform: scale(1.07); }
+        .news-item > div:last-child {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex: 1;
+            min-width: 0;
+            padding: 15px 17px;
+        }
+        .news-item h3 {
+            color: #344634;
+            font-size: 17px;
+            line-height: 1.35;
+            margin: 0 0 9px;
+            transition: color .3s;
+        }
+        .news-item .by {
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+        .news-item .meta {
+            font-size: 11px;
+            gap: 6px;
+        }
+        .news-feature:hover h2,
+        .news-item:hover h3 { color: #6B8556; }
+
+        .by {
+            font-size: 14px;
+            color: #6E7A68;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .meta {
+            font-size: 13px;
+            color: #6E7A68;
+            display: flex;
+            align-items: center;
+            gap: 7px 10px;
+            flex-wrap: wrap;
+        }
+        .meta i { width: 1px; height: 14px; background: #B9BFAF; }
+        .meta span { display: inline-flex; align-items: center; gap: 7px; }
+        .by svg, .meta svg {
+            width: 15px;
+            height: 15px;
+            fill: none;
+            stroke: #82916E;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 55px 20px;
+            color: #77786F;
+            background: #F7F7EF;
+            border: 1px dashed #C9D3BE;
+            border-radius: 18px;
+        }
+
+        @media (max-width: 900px) {
+            #news-slot {
+                grid-template-columns: minmax(0, 1fr) minmax(250px, .9fr);
+                gap: 18px;
+            }
+            .news-feature .cover { height: 300px; }
+            .news-item { min-height: 140px; }
+            .news-item .thumb { min-width: 105px; }
+            .news-item .cover { min-height: 140px; }
+            .news-item > div:last-child { padding: 12px; }
+            .news-item h3 { font-size: 15px; }
+        }
+        @media (max-width: 650px) {
+            #news-slot {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+            .news-feature { order: 0; }
+            .news-feature .cover { height: 250px; }
+            .news-feature h2 { font-size: 24px; padding: 20px 20px 8px; }
+            .news-feature .meta { padding: 0 20px; }
+            .news-feature p { padding: 0 20px 22px; }
+            .news-item { min-height: 125px; }
+            .news-item .thumb { width: 36%; min-width: 105px; flex-basis: 36%; }
+            .news-item .cover { min-height: 125px; }
+            .news-item h3 { font-size: 15px; }
+            .news-head { align-items: flex-start; margin-bottom: 25px; }
+            .news-head h2 { font-size: 30px; }
+            .search-box { width: 100%; }
+        }
+
+        /* ========================= DETAIL VIEW ========================= */
+        #detail-view { display: none; padding: 40px 0 90px; }
+        .detail { max-width: 780px; margin: auto; }
+
+        .back-link {
+            display: inline-block;
+            color: #40583D;
+            font-size: 14px;
+            margin-bottom: 26px;
+            padding: 8px 18px;
+            border: 1px solid #40583D;
+            border-radius: 30px;
+            transition: 0.3s;
+        }
+        .back-link:hover { background: #40583D; color: #fff; }
+
+        .detail h1 { font-size: 40px; line-height: 1.25; color: #344634; margin-bottom: 14px; }
+        .detail-meta { color: #9A9B91; font-size: 14px; margin-bottom: 28px; }
+        .detail .cover { border-radius: 18px; aspect-ratio: 16 / 9; margin-bottom: 34px; }
+
+        .detail-content p { font-size: 17px; color: #4A5A47; margin-bottom: 18px; line-height: 1.8; }
+        .detail-content h2 { font-size: 24px; color: #40583D; margin: 34px 0 12px; }
+        .detail-content ul, .detail-content ol { margin: 0 0 18px 24px; }
+        .detail-content li { font-size: 17px; color: #4A5A47; margin-bottom: 8px; line-height: 1.7; }
+
+        .cta-box {
+            background: #40583D;
+            color: #fff;
+            border-radius: 18px;
+            padding: 34px;
+            margin: 40px 0 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+        .cta-box h3 { font-size: 22px; margin-bottom: 6px; }
+        .cta-box p { color: #E4E9DE; font-size: 14px; }
+        .cta-box a {
+            background: #F8F6F0;
+            color: #40583D;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 14px;
+            white-space: nowrap;
+            transition: 0.3s;
+        }
+        .cta-box a:hover { background: #D7DFC9; }
+
+        .related { margin-top: 60px; }
+        .related h2 { font-size: 26px; color: #344634; margin-bottom: 24px; text-align: center; }
+
+        /* ========================= FOOTER ========================= */
+        .footer { background-color: #344634; color: white; padding: 60px 0 25px; }
+        .footer-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-logo { font-size: 26px; font-weight: bold; margin-bottom: 15px; }
+        .footer-logo span { color: #B8C7A5; }
+        .footer-about p { color: #D5DDD0; font-size: 14px; max-width: 300px; }
+        .footer-column h3 { font-size: 16px; margin-bottom: 18px; }
+        .footer-column a, .footer-column p {
+            display: block;
+            color: #D5DDD0;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .footer-column a:hover { color: white; }
+        .footer-bottom {
+            border-top: 1px solid #647260;
+            padding-top: 20px;
+            text-align: center;
+            color: #D5DDD0;
+            font-size: 13px;
+        }
+
+        /* ========================= RESPONSIVE ========================= */
+        @media (max-width: 900px) {
+            .nav-menu { gap: 15px; }
+            .nav-menu a { font-size: 12px; }
+            .footer-container { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .navbar { flex-direction: column; gap: 15px; }
+            .nav-menu { flex-wrap: wrap; justify-content: center; gap: 12px; }
+            .page-hero { padding: 20px 0 0; }
+            .detail h1 { font-size: 30px; }
+            .detail-content p, .detail-content li { font-size: 16px; }
+            .cta-box { flex-direction: column; align-items: flex-start; padding: 26px 22px; }
+            .footer-container { grid-template-columns: 1fr; gap: 25px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ========================= HEADER ========================= -->
+    <header>
+        <div class="container navbar">
+            <a href="index.html" class="logo">Matcha<span>Better</span></a>
+            <nav class="nav-menu">
+                <a href="index.html">Home</a>
+                <a href="menu.html">Menu</a>
+                <a href="articles.html">Articles</a>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+                <a href="cart.html" class="cart-button">Cart 🛒</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ========================= LIST VIEW ========================= -->
+    <div id="list-view">
+
+        <section class="page-hero">
+            <div class="container">
+                <div class="slider" id="slider" role="region" aria-roledescription="carousel" aria-label="Matcha Better articles highlights">
+
+                    <!-- Slide 1 -->
+                    <div class="slide active">
+                        <div class="slide-bg"><img src="images/articles/best-matcha-and-pastry-pairings.jpg" alt="" onerror="this.remove()"></div>
+                        <div class="slide-content">
+                            <div class="slide-label">STORIES FROM OUR CUP</div>
+                            <h1 class="slide-title">Our <span>Articles.</span></h1>
+                            <p class="slide-text">Guides, recipes, and little stories about matcha, so every sip feels a bit more special.</p>
+                            <div class="slide-buttons">
+                                <button type="button" class="btn btn-white" data-scroll="articles-section">Start Reading</button>
+                                <a href="menu.html" class="btn btn-outline">See the Menu</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 2 -->
+                    <div class="slide">
+                        <div class="slide-bg"><img src="images/articles/what-makes-uji-matcha-special.jpg" alt="" onerror="this.remove()"></div>
+                        <div class="slide-content">
+                            <div class="slide-label">MATCHA 101</div>
+                            <h2 class="slide-title">Why Uji Matcha <span>Is Special</span></h2>
+                            <p class="slide-text">Shade-grown leaves, a long tea history, and a smooth, sweet flavor. Learn what sets Uji matcha apart.</p>
+                            <div class="slide-buttons">
+                                <a href="#what-makes-uji-matcha-special" class="btn btn-white">Read Article</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 3 -->
+                    <div class="slide">
+                        <div class="slide-bg"><img src="images/articles/how-to-whisk-matcha-at-home.jpg" alt="" onerror="this.remove()"></div>
+                        <div class="slide-content">
+                            <div class="slide-label">RECIPES</div>
+                            <h2 class="slide-title">Whisk Matcha <span>at Home</span></h2>
+                            <p class="slide-text">No fancy setup needed. Five simple steps for a smooth, frothy bowl in your own kitchen.</p>
+                            <div class="slide-buttons">
+                                <a href="#how-to-whisk-matcha-at-home" class="btn btn-white">Read Article</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 4 -->
+                    <div class="slide">
+                        <div class="slide-bg"><img src="images/articles/pick-your-drink-by-mood.jpg" alt="" onerror="this.remove()"></div>
+                        <div class="slide-content">
+                            <div class="slide-label">GUIDE</div>
+                            <h2 class="slide-title">Pick Your Drink <span>by Mood</span></h2>
+                            <p class="slide-text">Can't decide what to order? Let your mood choose your matcha.</p>
+                            <div class="slide-buttons">
+                                <a href="#pick-your-drink-by-mood" class="btn btn-white">Read Article</a>
+                                <a href="menu.html" class="btn btn-outline">See the Menu</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="slider-dots" id="sliderDots"></div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= INFO BAR (melayang di bawah banner) ========================= -->
+    <section class="float-bar">
+        <div class="container">
+            <div class="float-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="float-item">
+                    <div class="float-icon"><svg viewBox="0 0 24 24"><path d="M4 5A2 2 0 0 1 6 3H20V19H6A2 2 0 0 0 4 21Z"/><path d="M4 5V21"/></svg></div>
+                    <div><h3>14 Articles</h3><p>Guides, recipes &amp; stories</p></div>
+                </div>
+                <div class="float-item">
+                    <div class="float-icon"><svg viewBox="0 0 24 24"><path d="M3 12L12 3H20V11L11 20Z"/><circle cx="16" cy="8" r="1.2"/></svg></div>
+                    <div><h3>Easy Search</h3><p>Find any story by keyword</p></div>
+                </div>
+                <div class="float-item">
+                    <div class="float-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7V12L15 14"/></svg></div>
+                    <div><h3>Quick Reads</h3><p>Just 2 to 4 minutes each</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+        <section class="articles-section" id="articles-section">
+            <div class="container">
+
+                <div class="news-head">
+                    <div>
+                        <div class="news-label">LATEST NEWS</div>
+                        <h2>Stories, Tips &amp; Matcha Updates</h2>
+                    </div>
+                    <label class="search-box">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20L16 16"/></svg>
+                        <input type="search" id="search" placeholder="Search articles..." aria-label="Search articles">
+                    </label>
+                </div>
+
+                <div id="news-slot"></div>
+
+                <div class="empty-message" id="empty-message" style="display:none;">
+                    <h3>No articles found.</h3>
+                    <p>Try another keyword.</p>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ========================= DETAIL VIEW ========================= -->
+    <div id="detail-view">
+        <div class="container">
+            <div class="detail" id="detail"></div>
+        </div>
+    </div>
+
+    <!-- ========================= FOOTER ========================= -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-container">
+
+                <div class="footer-about">
+                    <div class="footer-logo">Matcha<span>Better</span></div>
+                    <p>
+                        Better Matcha, Better Moments.
+                        Bringing happiness and comfort
+                        through every cup of matcha.
+                    </p>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <a href="index.html">Home</a>
+                    <a href="menu.html">Menu</a>
+                    <a href="articles.html">Articles</a>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Information</h3>
+                    <a href="about.html">About Us</a>
+                    <a href="contact.html">Contact</a>
+                    <a href="cart.html">My Cart</a>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Contact Us</h3>
+                    <p>📍 Jl. Ir. Soekarno No. 69, Madegondo, Sukoharjo</p>
+                    <p>📧 matchabetter@email.com</p>
+                    <p>🕒 10.00 AM - 9.00 PM</p>
+                    <p>📱 Instagram: @matchabetter</p>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <p>© 2026 Matcha Better. All Rights Reserved.</p>
+                <p>Better Matcha, Better Moments.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================= JAVASCRIPT ========================= -->
+    <script>
+        /* ------------------------------------------------------------
+           PENGATURAN GAMBAR
+           Foto artikel diambil dari folder images/articles/ dengan nama
+           file sama dengan "id" artikel, contoh:
+               images/articles/matcha-vs-coffee.jpg
+           Ganti IMG_EXT ke 'png' kalau file Anda berformat .png
+           Kalau foto tidak ditemukan, otomatis tampil gambar daun hijau.
+        ------------------------------------------------------------ */
+        const IMG_EXT = 'jpg';
+
+        /* ------------------------------------------------------------
+           DATA ARTIKEL
+           Untuk menambah artikel baru, salin satu blok { ... } di bawah
+           dan ubah isinya. "id" harus unik, tanpa spasi (pakai tanda -).
+
+           Isi artikel ("content") bisa berisi:
+             { h: 'Judul bagian' }
+             { p: 'Paragraf' }
+             { ul: ['poin 1', 'poin 2'] }      -> daftar bullet
+             { ol: ['langkah 1', 'langkah 2'] } -> daftar bernomor
+
+           Opsional: fit: 'contain' -> tampilkan gambar utuh (untuk gambar
+           berbentuk persegi / bukan lebar).
+        ------------------------------------------------------------ */
+        
+        const COLORS = {
+            'Matcha 101': ['#DCE6C4', '#B7CC96'],
+            'Recipes':    ['#F6EBCF', '#E6D1A0'],
+            'Wellness':   ['#DCEAE4', '#B5D0C4'],
+            'Guide':      ['#F1E2DA', '#E2C6B8']
+        };
+
+        const articles = [
+            {
+                id: 'matcha-vs-coffee',
+                fit: 'contain',
+                title: 'Matcha vs Coffee: What\'s the Difference?',
+                category: 'Matcha 101',
+                date: 'Nov 3, 2026',
+                read: 3,
+                excerpt: 'Both can give you a lift, but they taste, feel, and are made very differently. Here is how to pick your favorite.',
+                content: [
+                    { p: 'Both drinks can give you a lift, but they feel very different in the cup and in the hours that follow.' },
+                    { h: 'How they are made' },
+                    { p: 'Coffee is brewed: hot water passes through ground roasted beans, and the grounds are thrown away. Matcha is made from shade-grown green tea leaves that are ground into a fine powder, and you drink the whole leaf whisked into water or milk.' },
+                    { h: 'Caffeine and energy' },
+                    { p: 'A serving of matcha generally contains less caffeine than a typical cup of coffee, although it depends on how much powder you use. Matcha also naturally contains L-theanine, an amino acid, and many people describe the energy as calmer and steadier rather than sharp.' },
+                    { h: 'Flavor' },
+                    { p: 'Coffee tastes roasted, bitter, and sometimes fruity. Good matcha is vegetal, lightly sweet, and rich in umami, which is why it pairs so well with milk, fruit, and pastry.' },
+                    { h: 'Which one should you choose?' },
+                    { ul: [
+                        'Want a strong, quick kick? Try our Matcha Espresso and get the best of both worlds.',
+                        'Want something smoother for a long afternoon? Order an Uji Matcha Latte.',
+                        'Want to taste matcha at its purest? Go for a Pure Matcha.'
+                    ] }
+                ]
+            },
+            {
+                id: 'what-makes-uji-matcha-special',
+                title: 'What Makes Uji Matcha So Special?',
+                category: 'Matcha 101',
+                date: 'Nov 6, 2026',
+                read: 4,
+                excerpt: 'Uji, Japan, has a long history with tea. Learn why matcha from this region is so loved around the world.',
+                content: [
+                    { p: 'Uji, a city in Kyoto Prefecture, Japan, has been known for tea for centuries and is often associated with some of the most prized matcha.' },
+                    { h: 'Grown in the shade' },
+                    { p: 'Matcha leaves are typically shaded from direct sunlight for a few weeks before harvest. The shade slows growth and helps the leaves stay a deep green while developing a sweeter, more savory flavor.' },
+                    { h: 'From leaf to powder' },
+                    { p: 'After harvest, the leaves are steamed, dried, and de-stemmed, then ground slowly into a fine powder. Because you drink the whole leaf, the quality of the leaf matters a lot.' },
+                    { h: 'What to look for in good matcha' },
+                    { ul: [
+                        'A bright, vivid green color. Dull or yellow-brown powder can mean lower quality or age.',
+                        'A smooth, very fine texture.',
+                        'A fresh, slightly sweet aroma without harsh bitterness.'
+                    ] },
+                    { h: 'At Matcha Better' },
+                    { p: 'We use premium Uji matcha in drinks like our Uji Matcha Latte and Strawberry Uji Matcha, so you taste the matcha first, whether it is creamy or fruity.' }
+                ]
+            },
+            {
+                id: 'how-to-whisk-matcha-at-home',
+                title: 'How to Whisk Matcha at Home in 5 Steps',
+                category: 'Recipes',
+                date: 'Nov 10, 2026',
+                read: 3,
+                excerpt: 'No fancy setup needed. Follow these simple steps for a smooth, frothy bowl of matcha in your own kitchen.',
+                content: [
+                    { p: 'Making matcha at home is easier than it looks. With a few simple tools, you can get a smooth, frothy cup in just a couple of minutes.' },
+                    { h: 'What you need' },
+                    { ul: [
+                        'About 2 g of matcha powder (roughly one teaspoon)',
+                        'Hot water, around 70–80°C. Avoid boiling water.',
+                        'A bowl, plus a bamboo whisk (chasen) or a small electric frother',
+                        'A small sieve (optional, but it helps)'
+                    ] },
+                    { h: 'Steps' },
+                    { ol: [
+                        'Sift the matcha into your bowl to remove any clumps.',
+                        'Add a small splash of water and stir into a smooth paste.',
+                        'Pour in about 60 ml of hot water.',
+                        'Whisk quickly in a "W" or "M" motion for 20–30 seconds until frothy.',
+                        'Enjoy right away, or top with warm or cold milk for a matcha latte.'
+                    ] },
+                    { h: 'Quick tips' },
+                    { ul: [
+                        'Water that is too hot can make matcha taste bitter.',
+                        'Add a little honey or syrup if you like it sweeter.',
+                        'Store matcha in a sealed container, away from light and heat.'
+                    ] }
+                ]
+            },
+            {
+                id: 'best-matcha-and-pastry-pairings',
+                title: 'The Best Matcha and Pastry Pairings',
+                category: 'Guide',
+                date: 'Nov 14, 2026',
+                read: 3,
+                excerpt: 'Wondering what to eat with your matcha? Here are our favorite combinations from the menu.',
+                content: [
+                    { p: 'Matcha has an earthy, slightly bitter side that loves a little sweetness or richness beside it. Here are some pairings we recommend.' },
+                    { h: 'Butter Croissant + Pure Matcha' },
+                    { p: 'The buttery, flaky layers soften the earthy edge of a traditional bowl of matcha. Simple and classic.' },
+                    { h: 'Matcha Cheesecake + Sea Salt Matcha' },
+                    { p: 'A creamy, sweet slice balanced by a drink with a touch of salty cream. The contrast makes both taste better.' },
+                    { h: 'Strawberry Shortcake + Matcha Oat Latte' },
+                    { p: 'Fresh strawberries and whipped cream go beautifully with the gentle, nutty smoothness of oat milk.' },
+                    { h: 'Matcha Mochi + Matcha Cloud' },
+                    { p: 'Chewy and light with soft and fluffy. A playful pairing for an afternoon treat.' },
+                    { h: 'Matcha Croissant + Matcha Espresso' },
+                    { p: 'For matcha lovers who want it all: a flaky, creamy pastry next to a bold, rich drink.' }
+                ]
+            },
+            {
+                id: 'pick-your-drink-by-mood',
+                title: 'Not Sure What to Order? Pick a Drink by Mood',
+                category: 'Guide',
+                date: 'Nov 17, 2026',
+                read: 2,
+                excerpt: 'Can\'t decide? Let your mood choose your matcha. Here is a quick guide to our drink menu.',
+                content: [
+                    { p: 'Standing in front of the menu and unsure what to get? Start with how you feel right now.' },
+                    { ul: [
+                        'Classic and comforting: Uji Matcha Latte',
+                        'Fruity and fun: Strawberry Uji Matcha or Mango Uji Matcha',
+                        'Sweet and salty: Sea Salt Matcha',
+                        'Plant-based and smooth: Matcha Oat Latte',
+                        'Light and fluffy: Matcha Cloud',
+                        'Pure and traditional: Pure Matcha',
+                        'Need an extra kick: Matcha Espresso'
+                    ] },
+                    { p: 'Still can\'t decide? Order your favorite from the list and add a pastry on the side. You can\'t go wrong.' }
+                ]
+            },
+            {
+                id: 'matcha-calm-and-focus',
+                title: 'Matcha, Calm, and Focus: What\'s Behind the Reputation?',
+                category: 'Wellness',
+                date: 'Nov 20, 2026',
+                read: 3,
+                excerpt: 'Many people reach for matcha when they want to focus without the jitters. Here is the story behind it.',
+                content: [
+                    { p: 'Many people reach for matcha when they want to stay focused without feeling jittery. Here is what is behind that reputation.' },
+                    { h: 'Caffeine plus L-theanine' },
+                    { p: 'Matcha contains caffeine along with L-theanine, an amino acid found in tea leaves. Some studies suggest the combination may support alertness and a calm state of mind, though research is still developing and everyone responds differently.' },
+                    { h: 'A small daily ritual' },
+                    { p: 'Part of matcha\'s appeal is the ritual itself. Slowing down to whisk or sip a warm bowl can be a small pause in a busy day.' },
+                    { h: 'Good to know' },
+                    { ul: [
+                        'Matcha still contains caffeine, so go easy if you are sensitive to it or drink it late in the day.',
+                        'If you are pregnant, have a health condition, or take medication, ask a doctor how much caffeine is right for you.'
+                    ] },
+                    { p: 'This article is for general information and is not medical advice.' }
+                ]
+            }
+            ,{
+                id: 'ceremonial-vs-culinary-grade-matcha',
+                title: 'Ceremonial vs Culinary Grade Matcha: Which One Do You Need?',
+                category: 'Matcha 101',
+                date: 'Nov 26, 2026',
+                read: 3,
+                excerpt: 'You may see these two labels on matcha tins. Here is what they usually mean and when to use each one.',
+                content: [
+                    { p: 'If you have ever shopped for matcha, you have probably seen the words "ceremonial" and "culinary". They are not strict legal grades, but they are a handy hint about how the matcha is meant to be used.' },
+                    { h: 'Ceremonial grade' },
+                    { p: 'Usually made from the youngest, most tender leaves. It tends to be a brighter green, smoother, and naturally sweeter, so it is best whisked with water and enjoyed on its own.' },
+                    { h: 'Culinary grade' },
+                    { p: 'Usually a bolder, slightly more bitter matcha that holds its flavor when mixed with milk, sugar, flour, or cream. It is made for lattes, baking, and desserts.' },
+                    { h: 'How to choose' },
+                    { ul: [
+                        'Drinking it plain with water? Choose a smoother, higher quality powder.',
+                        'Making lattes or baking? A good culinary matcha is often the better fit.',
+                        'Always check the color and aroma. Fresh matcha is vivid green and smells lightly sweet.'
+                    ] }
+                ]
+            },
+            {
+                id: 'iced-matcha-latte-at-home',
+                title: 'How to Make an Iced Matcha Latte at Home',
+                category: 'Recipes',
+                date: 'Nov 25, 2026',
+                read: 3,
+                excerpt: 'Cool, creamy, and ready in five minutes. A simple iced matcha latte you can make with basic kitchen tools.',
+                content: [
+                    { p: 'An iced matcha latte is one of the easiest ways to enjoy matcha on a warm Indonesian afternoon. You only need a few things.' },
+                    { h: 'What you need' },
+                    { ul: [
+                        '2 g matcha powder (about one teaspoon)',
+                        '50 ml hot water, around 70–80°C',
+                        '150 ml cold milk of your choice',
+                        'Ice cubes, and sweetener to taste'
+                    ] },
+                    { h: 'Steps' },
+                    { ol: [
+                        'Sift the matcha into a small bowl or cup.',
+                        'Add the hot water and whisk until smooth and slightly frothy.',
+                        'Fill a glass with ice and pour in the cold milk.',
+                        'Slowly pour the matcha over the milk and stir before drinking.'
+                    ] },
+                    { p: 'Too strong? Add more milk. Want it sweeter? Stir in a little honey or syrup while the matcha is still warm so it dissolves.' }
+                ]
+            },
+            {
+                id: 'how-to-store-matcha',
+                title: 'How to Store Matcha So It Stays Fresh and Green',
+                category: 'Guide',
+                date: 'Nov 24, 2026',
+                read: 2,
+                excerpt: 'Matcha loses color and flavor when it is exposed to air, light, and heat. A few simple habits keep it fresh.',
+                content: [
+                    { p: 'Matcha is a delicate powder. Air, light, heat, and moisture can all make it dull and bitter over time.' },
+                    { h: 'Simple storage rules' },
+                    { ul: [
+                        'Keep it in an airtight container and close it right after every use.',
+                        'Store it away from direct sunlight and heat, such as near a stove.',
+                        'After opening, many people keep it in the refrigerator in a well sealed container.',
+                        'Let a cold container come to room temperature before opening, so moisture does not form on the powder.'
+                    ] },
+                    { h: 'When to use it' },
+                    { p: 'Matcha tastes best when it is fresh, so try to finish an opened container within a few weeks to a couple of months. If the color turns dull or yellow-brown, or it smells stale, it is past its best.' }
+                ]
+            },
+            {
+                id: 'why-your-matcha-gets-clumpy',
+                title: 'Why Does My Matcha Get Clumpy? 4 Easy Fixes',
+                category: 'Recipes',
+                date: 'Nov 23, 2026',
+                read: 2,
+                excerpt: 'Lumpy matcha is a common problem at home. Here is why it happens and how to get a smooth cup every time.',
+                content: [
+                    { p: 'Matcha is a very fine powder that likes to stick together. The good news is that clumps are easy to avoid.' },
+                    { h: 'Four quick fixes' },
+                    { ol: [
+                        'Sift the powder through a small sieve before adding any liquid.',
+                        'Start with a small splash of water and make a smooth paste first.',
+                        'Add the rest of the liquid slowly while you whisk.',
+                        'Use a bamboo whisk or a small electric frother, and whisk quickly in a zigzag motion.'
+                    ] },
+                    { p: 'If you are adding matcha straight into a cold drink, mix it with a little warm water first. Powder dropped straight into cold milk tends to float and clump.' }
+                ]
+            },
+            {
+                id: 'oat-milk-vs-fresh-milk-in-matcha',
+                title: 'Oat Milk or Fresh Milk? Choosing the Best Milk for Matcha',
+                category: 'Guide',
+                date: 'Nov 22, 2026',
+                read: 3,
+                excerpt: 'The milk you choose changes the taste and texture of a matcha latte. Here is how the popular options compare.',
+                content: [
+                    { p: 'Matcha pairs well with many kinds of milk, but each one gives the drink a different personality.' },
+                    { h: 'Fresh milk' },
+                    { p: 'Creamy and slightly sweet, it softens matcha\'s earthy edge. A classic choice for a smooth, comforting latte.' },
+                    { h: 'Oat milk' },
+                    { p: 'Naturally a little sweet with a gentle, nutty body. It is a popular plant-based option and works well in both hot and iced drinks.' },
+                    { h: 'Which should you pick?' },
+                    { ul: [
+                        'Want it rich and classic? Go with fresh milk, like in our Uji Matcha Latte.',
+                        'Want something plant-based and smooth? Try our Matcha Oat Latte.',
+                        'Want to taste the matcha more? Use a little less milk.'
+                    ] }
+                ]
+            },
+            {
+                id: 'what-is-a-chasen',
+                title: 'What Is a Chasen? Meet the Bamboo Matcha Whisk',
+                category: 'Matcha 101',
+                date: 'Nov 21, 2026',
+                read: 2,
+                excerpt: 'That curly bamboo tool is not just for show. Here is why the chasen is made the way it is.',
+                content: [
+                    { p: 'A chasen is a traditional whisk carved from a single piece of bamboo, with dozens of fine, curved tines.' },
+                    { h: 'Why it works' },
+                    { p: 'The thin tines break up clumps and mix air into the matcha, creating the fine foam that makes a bowl of matcha smooth and light.' },
+                    { h: 'Caring for it' },
+                    { ul: [
+                        'Rinse it with clean water after use. Avoid soap.',
+                        'Let it air dry fully, ideally on a whisk holder.',
+                        'Do not leave it soaking, as bamboo can crack.'
+                    ] },
+                    { p: 'No chasen at home? A small electric frother is a good everyday substitute for a smooth, frothy cup.' }
+                ]
+            },
+            {
+                id: 'a-short-history-of-matcha',
+                title: 'A Short History of Matcha: From Tea Bowls to Modern Cafes',
+                category: 'Matcha 101',
+                date: 'Oct 30, 2026',
+                read: 4,
+                excerpt: 'Matcha has traveled a long way, from monastery tea rooms to the lattes and desserts we enjoy today.',
+                content: [
+                    { p: 'Powdered tea was first enjoyed in China, and the tradition reached Japan around the twelfth century. The monk Eisai is often credited with helping spread it there.' },
+                    { h: 'A calm ritual' },
+                    { p: 'Over the centuries, matcha became closely tied to Zen Buddhism and to the Japanese tea ceremony, where preparing and sharing a bowl of tea is a mindful, unhurried practice.' },
+                    { h: 'Matcha goes global' },
+                    { p: 'Today matcha is enjoyed far beyond Japan. Cafes around the world use it in lattes, ice cream, cakes, and pastries, while many people still enjoy it the traditional way, simply whisked with water.' },
+                    { p: 'That mix of old ritual and new creativity is a big part of why matcha feels so special.' }
+                ]
+            },
+            {
+                id: 'matcha-desserts-you-should-try',
+                title: 'Matcha Desserts You Should Try at Least Once',
+                category: 'Guide',
+                date: 'Oct 27, 2026',
+                read: 3,
+                excerpt: 'From chewy mochi to fudgy brownies, here are the matcha sweets that every matcha lover should know.',
+                content: [
+                    { p: 'Matcha is not only for drinking. Its slightly bitter, grassy flavor makes it a great partner for sweet and creamy desserts.' },
+                    { h: 'A few favorites' },
+                    { ul: [
+                        'Matcha Cheesecake: creamy, rich, and balanced by a buttery biscuit base.',
+                        'Matcha Brownies: fudgy and chocolatey with a gentle matcha note.',
+                        'Matcha Mochi: soft and chewy, a classic Japanese-inspired treat.',
+                        'Matcha Roll Cake: a light sponge with a soft cream filling.',
+                        'Matcha Cookies: buttery, crisp edges, and a soft center.'
+                    ] },
+                    { p: 'Not sure where to start? Pair any of them with a cold Uji Matcha Latte and you have a perfect afternoon.' }
+                ]
+            }
+
+        ];
+
+        // Urutkan dari yang terbaru, tandai 3 teratas sebagai NEW
+        articles.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+        articles.forEach((a, i) => { a.isNew = i < 3; });
+
+        /* ---------- HELPER ---------- */
+        const $ = (id) => document.getElementById(id);
+        const PER_BLOCK = 4;         // tiap blok: 1 berita besar + 3 berita kecil
+        const AUTHOR = 'Matcha Better Team';
+        let query = '';
+
+        const LEAF = `<svg class="leaf" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 10C80 30 84 64 50 90C16 64 20 30 50 10Z"/><path d="M50 22V88" fill="none"/></svg>`;
+        const I_USER = `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21C4 16.5 7.6 14 12 14C16.4 14 20 16.5 20 21"/></svg>`;
+        const I_CAL  = `<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10H20.5M8 3V7M16 3V7"/></svg>`;
+        const I_TAG  = `<svg viewBox="0 0 24 24"><path d="M3 12L12 3H20V11L11 20Z"/><circle cx="16" cy="8" r="1.2"/></svg>`;
+
+        function cover(a) {
+            const [c1, c2] = COLORS[a.category] || COLORS['Matcha 101'];
+            const src = `images/articles/${a.id}.${IMG_EXT}`;
+            const fit = a.fit ? `style="object-fit:${a.fit}"` : '';
+
+            return `
+                <div class="cover" style="background:linear-gradient(135deg, ${c1}, ${c2})">
+                    ${LEAF}
+                    <img src="${src}" ${fit} alt="${a.title}" loading="lazy" onerror="this.remove()">
+                </div>`;
+        }
+
+        const metaLine = (a) => `<div class="meta"><span>${I_CAL}${a.date}</span><i></i><span>${I_TAG}Article</span></div>`;
+
+        // Berita kecil (gambar kiri, teks kanan)
+        function itemHTML(a) {
+            return `
+                <a class="news-item" href="#${a.id}">
+                    <div class="thumb">${cover(a)}</div>
+                    <div>
+                        <h3>${a.title}</h3>
+                        <div class="by">${I_USER}${AUTHOR}</div>
+                        ${metaLine(a)}
+                    </div>
+                </a>`;
+        }
+
+        // Berita besar
+        function featureHTML(a) {
+            return `
+                <a class="news-feature" href="#${a.id}">
+                    ${cover(a)}
+                    <h2>${a.title}</h2>
+                    ${metaLine(a)}
+                    <p>${a.excerpt}</p>
+                </a>`;
+        }
+
+        /* ---------- LIST ---------- */
+        $('search').addEventListener('input', (e) => {
+            query = e.target.value.trim().toLowerCase();
+            renderList();
+        });
+
+        function renderList() {
+            const list = query
+                ? articles.filter(a => (a.title + ' ' + a.excerpt).toLowerCase().includes(query))
+                : articles;
+
+            // Semua berita tampil langsung: tiap blok = 1 berita besar + 3 berita kecil
+            let html = '';
+            for (let i = 0; i < list.length; i += PER_BLOCK) {
+                const chunk = list.slice(i, i + PER_BLOCK);
+                const flip = (i / PER_BLOCK) % 2 === 1 ? ' flip' : '';
+                html += `
+                    <div class="news-page${flip}">
+                        ${featureHTML(chunk[0])}
+                        <div class="news-list">${chunk.slice(1).map(itemHTML).join('')}</div>
+                    </div>`;
+            }
+
+            $('news-slot').innerHTML = html;
+            $('empty-message').style.display = list.length ? 'none' : 'block';
+        }
+
+        /* ---------- DETAIL ---------- */
+        function renderBody(blocks) {
+            return blocks.map(b => {
+                if (b.h)  return `<h2>${b.h}</h2>`;
+                if (b.p)  return `<p>${b.p}</p>`;
+                if (b.ul) return `<ul>${b.ul.map(i => `<li>${i}</li>`).join('')}</ul>`;
+                if (b.ol) return `<ol>${b.ol.map(i => `<li>${i}</li>`).join('')}</ol>`;
+                return '';
+            }).join('');
+        }
+
+        function renderDetail(a) {
+            // Artikel terkait: 3 artikel terbaru lainnya
+            const others = articles.filter(x => x.id !== a.id);
+            const related = others.slice(0, 3);
+
+            $('detail').innerHTML = `
+                <a href="#" class="back-link">← Back to Articles</a>
+
+                <div class="tag">ARTICLE</div>
+                <h1>${a.title}</h1>
+                <div class="detail-meta">${a.date} · ${a.read} min read</div>
+
+                ${cover(a)}
+
+                <div class="detail-content">${renderBody(a.content)}</div>
+
+                <div class="cta-box">
+                    <div>
+                        <h3>Craving some matcha now?</h3>
+                        <p>Explore our drinks and treats, and order online in a few taps.</p>
+                    </div>
+                    <a href="menu.html">See the Menu →</a>
+                </div>
+
+                <div class="related">
+                    <h2>Keep Reading</h2>
+                    <div class="news-list">
+                        ${related.map(itemHTML).join('')}
+                    </div>
+                </div>`;
+        }
+
+        /* ---------- ROUTING (berdasarkan #id di alamat) ---------- */
+        function route() {
+            const id = decodeURIComponent(location.hash.slice(1));
+            const article = articles.find(a => a.id === id);
+
+            if (article) {
+                $('list-view').style.display = 'none';
+                $('detail-view').style.display = 'block';
+                renderDetail(article);
+                document.title = article.title + ' | Matcha Better';
+            } else {
+                $('detail-view').style.display = 'none';
+                $('list-view').style.display = 'block';
+                renderList();
+                document.title = 'Articles | Matcha Better';
+            }
+            window.scrollTo(0, 0);
+        }
+
+        window.addEventListener('hashchange', route);
+
+        /* ---------- INIT ---------- */
+        route();
+    </script>
+
+    <!-- ========================= BANNER SCRIPT ========================= -->
+    <script>
+        (function () {
+            const slider = document.getElementById('slider');
+            const slides = Array.from(slider.querySelectorAll('.slide'));
+            const dotsBox = document.getElementById('sliderDots');
+            const INTERVAL = 3500;            // ganti kecepatan geser (milidetik)
+            let current = 0;
+            let timer = null;
+
+            const dots = slides.map(function (_, i) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+                b.addEventListener('click', function () { show(i); restart(); });
+                dotsBox.appendChild(b);
+                return b;
+            });
+
+            function show(n) {
+                current = (n + slides.length) % slides.length;
+                slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+                dots.forEach(function (d, i) { d.classList.toggle('active', i === current); });
+            }
+            function start() {
+                if (timer) return;
+                timer = setInterval(function () { show(current + 1); }, INTERVAL);
+            }
+            function stop() { clearInterval(timer); timer = null; }
+            function restart() { stop(); start(); }
+
+
+            let startX = 0;
+            slider.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; stop(); }, { passive: true });
+            slider.addEventListener('touchend', function (e) {
+                const dx = e.changedTouches[0].clientX - startX;
+                if (Math.abs(dx) > 50) show(dx < 0 ? current + 1 : current - 1);
+                start();
+            }, { passive: true });
+
+            document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+
+            // Tombol "Start Reading": turun ke daftar artikel
+            slider.querySelectorAll('[data-scroll]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById(btn.getAttribute('data-scroll')).scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+
+            show(0);
+            start();
+            // Langsung bergerak begitu halaman dibuka: geser pertama lebih cepat
+            setTimeout(function () { if (current === 0) { show(1); restart(); } }, 1500);
+            window.addEventListener('pageshow', function () { start(); });
+        })();
+    </script>
+
+</body>
+</html>

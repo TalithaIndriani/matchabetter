@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu | Matcha Better</title>
+
+    <style>
+        /* ========================= GENERAL ========================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --leaf-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='0.16' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M34 22C52 33 54 55 34 78C14 55 16 33 34 22Z'/%3E%3Cpath d='M34 34V72'/%3E%3Cg transform='rotate(62 112 112)'%3E%3Cpath d='M112 88C130 99 132 121 112 144C92 121 94 99 112 88Z'/%3E%3Cpath d='M112 100V138'/%3E%3C/g%3E%3Ccircle cx='126' cy='30' r='3'/%3E%3Ccircle cx='24' cy='122' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+            --leaf-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%2340583D' stroke-opacity='0.09' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M34 22C52 33 54 55 34 78C14 55 16 33 34 22Z'/%3E%3Cpath d='M34 34V72'/%3E%3Cg transform='rotate(62 112 112)'%3E%3Cpath d='M112 88C130 99 132 121 112 144C92 121 94 99 112 88Z'/%3E%3Cpath d='M112 100V138'/%3E%3C/g%3E%3Ccircle cx='126' cy='30' r='3'/%3E%3Ccircle cx='24' cy='122' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #F8F6F0;
+            color: #344634;
+            line-height: 1.6;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        img { width: 100%; display: block; object-fit: cover; }
+
+        .container { width: 90%; max-width: 1200px; margin: auto; }
+
+        /* ========================= NAVBAR ========================= */
+        header {
+            background-color: #F8F6F0;
+            padding: 20px 0;
+            border-bottom: 1px solid #E5E2D8;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 26px; font-weight: bold; color: #40583D; letter-spacing: 1px; }
+        .logo span { color: #91A17D; }
+        .nav-menu { display: flex; align-items: center; gap: 28px; }
+        .nav-menu a { font-size: 14px; color: #40583D; transition: 0.3s; }
+        .nav-menu a:hover { color: #91A17D; }
+        .cart-button {
+            background-color: #40583D;
+            color: white !important;
+            padding: 10px 18px;
+            border-radius: 30px;
+        }
+        .cart-button:hover { background-color: #687D5B; }
+
+        /* ========================= MENU HERO ========================= */
+        .menu-hero { padding: 30px 0 0; }
+
+        /* Banner slider (gaya Home) */
+        .slider {
+            position: relative;
+            height: clamp(430px, 50vw, 540px);
+            border-radius: 28px;
+            overflow: hidden;
+            background: #344634;
+            box-shadow: 0 14px 40px rgba(52, 70, 52, 0.18);
+            text-align: left;
+        }
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.9s ease, visibility 0.9s;
+        }
+        .slide.active { opacity: 1; visibility: visible; z-index: 1; }
+
+        .slide-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                var(--leaf-light),
+                radial-gradient(circle at 78% 22%, rgba(201, 216, 178, 0.45), transparent 45%),
+                radial-gradient(circle at 15% 85%, rgba(130, 145, 110, 0.55), transparent 50%),
+                linear-gradient(135deg, #344634, #5E7A55);
+        }
+        .slide-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.1);
+            transition: transform 7s ease-out;
+        }
+        .slide.active .slide-bg img { transform: scale(1); }
+        .slide::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(35, 52, 34, 0.85) 0%, rgba(35, 52, 34, 0.55) 48%, rgba(35, 52, 34, 0.08) 100%);
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 2;
+            padding: 0 80px;
+            max-width: 680px;
+            color: #fff;
+        }
+        .slide-content > * {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .slide.active .slide-content > * { opacity: 1; transform: none; }
+        .slide.active .slide-content > *:nth-child(1) { transition-delay: 0.25s; }
+        .slide.active .slide-content > *:nth-child(2) { transition-delay: 0.4s; }
+        .slide.active .slide-content > *:nth-child(3) { transition-delay: 0.55s; }
+        .slide.active .slide-content > *:nth-child(4) { transition-delay: 0.7s; }
+
+        .slide-label { color: #D7DFC9; font-size: 13px; font-weight: bold; letter-spacing: 3px; margin-bottom: 14px; }
+        .slide-title { font-size: 54px; line-height: 1.15; margin-bottom: 18px; }
+        .slide-title span { color: #C9D8B2; }
+        .slide-text { font-size: 17px; color: #EEF1E8; margin-bottom: 28px; max-width: 520px; }
+        .slide-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn-white { background: #F8F6F0; color: #40583D; }
+        .btn-white:hover { background: #D7DFC9; }
+        .btn-outline { border: 2px solid rgba(255, 255, 255, 0.85); color: #fff; padding: 12px 26px; }
+        .btn-outline:hover { background: rgba(255, 255, 255, 0.15); }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 22px;
+            left: 0;
+            right: 0;
+            z-index: 5;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .slider-dots button {
+            width: 10px;
+            height: 10px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            padding: 0;
+            transition: 0.4s;
+        }
+        .slider-dots button.active { width: 32px; background: #fff; }
+
+        @media (max-width: 900px) {
+            .slide-content { padding: 0 64px; }
+            .slide-title { font-size: 42px; }
+        }
+        @media (max-width: 600px) {
+            .slider { border-radius: 20px; height: 470px; }
+            .slide::after { background: linear-gradient(180deg, rgba(35, 52, 34, 0.45) 0%, rgba(35, 52, 34, 0.88) 100%); }
+            .slide { align-items: flex-end; padding-bottom: 60px; }
+            .slide-content { padding: 0 26px; }
+            .slide-title { font-size: 31px; margin-bottom: 12px; }
+            .slide-text { font-size: 15px; margin-bottom: 20px; }
+            .btn { padding: 12px 22px; }
+            .btn-outline { padding: 10px 20px; }
+        }
+        .small-label {
+            color: #82916E;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+
+        /* ========================= INFO BAR (melayang di bawah banner) ========================= */
+        .float-bar { position: relative; z-index: 6; margin-top: -44px; padding-bottom: 50px; }
+        .float-grid {
+            display: grid;
+            background: #FFFFFF;
+            border-radius: 20px;
+            box-shadow: 0 14px 40px rgba(52, 70, 52, 0.14);
+            overflow: hidden;
+        }
+        .float-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 22px 24px;
+            border-right: 1px solid #EFECE3;
+        }
+        .float-item:last-child { border-right: none; }
+        .float-icon {
+            flex: 0 0 48px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #E5E8DC;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .float-icon svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: #40583D;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .float-item h3 { font-size: 15px; color: #40583D; line-height: 1.3; }
+        .float-item p { font-size: 13px; color: #77786F; line-height: 1.4; }
+        .slider-dots { bottom: 62px; }
+        @media (max-width: 900px) {
+            .float-grid { grid-template-columns: repeat(2, 1fr) !important; }
+            .float-item:nth-child(2) { border-right: none; }
+            .float-item:nth-child(-n+2) { border-bottom: 1px solid #EFECE3; }
+        }
+        @media (max-width: 600px) {
+            .float-bar { margin-top: 18px; padding-bottom: 36px; }
+            .slider-dots { bottom: 22px; }
+            .float-item { flex-direction: column; text-align: center; gap: 8px; padding: 18px 12px; }
+            .float-item p { font-size: 12px; }
+        }
+
+        /* ========================= MENU SECTION ========================= */
+        .menu-section {
+            scroll-margin-top: 90px;
+            padding: 35px 0 90px;
+            background-image: var(--leaf-dark);
+        }
+        .menu-heading { text-align: center; margin-bottom: 35px; }
+        .section-label {
+            font-size: 12px;
+            color: #82916E;
+            letter-spacing: 3px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .section-title { font-size: 38px; color: #344634; margin-bottom: 15px; }
+        .section-description { max-width: 600px; margin: auto; color: #77786F; }
+
+        /* ========================= CATEGORY TABS ========================= */
+        .category-tabs {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 45px;
+        }
+        .category-tab {
+            border: 1px solid #40583D;
+            background-color: transparent;
+            color: #40583D;
+            padding: 11px 26px;
+            border-radius: 30px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        .category-tab:hover { background-color: #E5E8DC; }
+        .category-tab.active { background-color: #40583D; color: white; }
+
+        /* ========================= PRODUCT GRID ========================= */
+        .product-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+        }
+        .product-card {
+            background-color: #FFFFFF;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: 0.3s;
+            position: relative;
+        }
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px rgba(52, 70, 52, 0.10);
+        }
+        .product-card img { height: 280px; object-fit: cover; }
+
+        /* Placeholder jika foto belum ada */
+        .img-placeholder {
+            height: 280px;
+            background: linear-gradient(135deg, #E5E8DC, #C9D4B8);
+            color: #40583D;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .product-info { padding: 22px; }
+        .product-category {
+            font-size: 11px;
+            color: #82916E;
+            letter-spacing: 2px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        .product-info h3 { font-size: 20px; margin-bottom: 8px; color: #40583D; }
+        .product-info p { font-size: 14px; color: #77786F; min-height: 65px; }
+        .product-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        .product-price { color: #40583D; font-weight: bold; font-size: 17px; }
+
+        /* ========================= CART ICON BUTTON ========================= */
+        .add-cart {
+            width: 43px;
+            height: 43px;
+            border: none;
+            border-radius: 50%;
+            background-color: #40583D;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+            flex-shrink: 0;
+        }
+        .add-cart:hover { background-color: #82916E; transform: scale(1.08); }
+        .add-cart svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* ========================= EMPTY MENU ========================= */
+        .empty-message { display: none; text-align: center; padding: 50px 20px; color: #77786F; }
+
+        /* ========================= PROMOTION ========================= */
+        .promotion { padding: 70px 0; }
+        .promo-box {
+            background-color: #40583D;
+            background-image: var(--leaf-light), radial-gradient(circle at 90% 10%, rgba(201, 216, 178, 0.30), transparent 45%);
+            color: white;
+            border-radius: 20px;
+            padding: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 30px;
+        }
+        .promo-text .small-label { color: #D7DFC9; }
+        .promo-text h2 { font-size: 36px; margin-bottom: 10px; }
+        .promo-text p { color: #E4E9DE; max-width: 550px; }
+        .promo-button {
+            background-color: #F8F6F0;
+            color: #40583D;
+            padding: 13px 25px;
+            border-radius: 30px;
+            white-space: nowrap;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .promo-button:hover { background-color: #D7DFC9; }
+
+        /* ========================= FOOTER ========================= */
+        .footer { background-color: #344634; color: white; padding: 60px 0 25px; }
+        .footer-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-logo { font-size: 26px; font-weight: bold; margin-bottom: 15px; }
+        .footer-logo span { color: #B8C7A5; }
+        .footer-about p { color: #D5DDD0; font-size: 14px; max-width: 300px; }
+        .footer-column h3 { font-size: 16px; margin-bottom: 18px; }
+        .footer-column a, .footer-column p {
+            display: block;
+            color: #D5DDD0;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .footer-column a:hover { color: white; }
+        .footer-bottom {
+            border-top: 1px solid #647260;
+            padding-top: 20px;
+            text-align: center;
+            color: #D5DDD0;
+            font-size: 13px;
+        }
+
+        /* ========================= TOAST ========================= */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: #40583D;
+            color: #fff;
+            padding: 12px 22px;
+            border-radius: 30px;
+            font-size: 14px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s;
+            z-index: 2000;
+            white-space: nowrap;
+            max-width: 92vw;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+        .toast a { color: #D7DFC9; font-weight: bold; margin-left: 12px; text-decoration: underline; }
+        .toast a:hover { color: #fff; }
+
+        /* ========================= RESPONSIVE ========================= */
+        @media (max-width: 900px) {
+            .nav-menu { gap: 15px; }
+            .nav-menu a { font-size: 12px; }
+            .product-container { grid-template-columns: repeat(2, 1fr); }
+            .footer-container { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .navbar { flex-direction: column; gap: 15px; }
+            .nav-menu { flex-wrap: wrap; justify-content: center; gap: 12px; }
+            .menu-hero { padding: 20px 0 0; }
+            .section-title { font-size: 30px; }
+            .category-tabs { gap: 8px; }
+            .category-tab { padding: 9px 18px; font-size: 13px; }
+            .product-container { grid-template-columns: 1fr; }
+            .promo-box { flex-direction: column; align-items: flex-start; padding: 35px 25px; }
+            .promo-text h2 { font-size: 28px; }
+            .footer-container { grid-template-columns: 1fr; gap: 25px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ========================= HEADER ========================= -->
+    <header>
+        <div class="container navbar">
+            <a href="index.html" class="logo">Matcha<span>Better</span></a>
+            <nav class="nav-menu">
+                <a href="index.html">Home</a>
+                <a href="menu.html">Menu</a>
+                <a href="articles.html">Articles</a>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+                <a href="cart.html" class="cart-button">Cart 🛒</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ========================= HERO ========================= -->
+    <section class="menu-hero">
+        <div class="container">
+            <div class="slider" id="slider" role="region" aria-roledescription="carousel" aria-label="Matcha Better menu highlights">
+
+                <!-- Slide 1 -->
+                <div class="slide active">
+                    <div class="slide-bg"><img src="images/matcha-cloud.jpg" alt="" onerror="this.remove()"></div>
+                    <div class="slide-content">
+                        <div class="slide-label">A LITTLE TASTE OF HAPPINESS</div>
+                        <h1 class="slide-title">Our <span>Menu.</span></h1>
+                        <p class="slide-text">Discover your favorite matcha creations, from refreshing drinks to delightful treats. Made for every mood and every matcha lover.</p>
+                        <div class="slide-buttons">
+                            <a href="#menu" class="btn btn-white">Browse the Menu</a>
+                            <a href="cart.html" class="btn btn-outline">View Cart</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 2 -->
+                <div class="slide">
+                    <div class="slide-bg"><img src="images/mango-uji-matcha.jpg" alt="" onerror="this.remove()"></div>
+                    <div class="slide-content">
+                        <div class="slide-label">REFRESHING &amp; FRESH</div>
+                        <h2 class="slide-title">Matcha <span>Drinks</span></h2>
+                        <p class="slide-text">From creamy lattes to fruity blends, every cup is whisked fresh with premium Uji matcha.</p>
+                        <div class="slide-buttons">
+                            <a href="#menu" class="btn btn-white" data-filter="beverage">See Beverages</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 3 -->
+                <div class="slide">
+                    <div class="slide-bg"><img src="images/matcha-cheesecake.jpg" alt="" onerror="this.remove()"></div>
+                    <div class="slide-content">
+                        <div class="slide-label">A PERFECT PAIRING</div>
+                        <h2 class="slide-title">Sweet Treats &amp; <span>Pastries</span></h2>
+                        <p class="slide-text">Enjoy your favorite matcha with croissants, cookies, and mochi. Discover the perfect pairing for your day.</p>
+                        <div class="slide-buttons">
+                            <a href="#menu" class="btn btn-white" data-filter="pastry">See Pastry</a>
+                            <a href="#menu" class="btn btn-outline" data-filter="cake">See Cakes</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 4 -->
+                <div class="slide">
+                    <div class="slide-bg"><img src="images/matcha-espresso.jpg" alt="" onerror="this.remove()"></div>
+                    <div class="slide-content">
+                        <div class="slide-label">ORDER ONLINE</div>
+                        <h2 class="slide-title">Pickup or Delivery, <span>Via WhatsApp</span></h2>
+                        <p class="slide-text">Pick your favorites, send your order in a few taps, and we will get it ready for you.</p>
+                        <div class="slide-buttons">
+                            <a href="cart.html" class="btn btn-white">Start Your Order</a>
+                            <a href="contact.html" class="btn btn-outline">Contact Us</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="slider-dots" id="sliderDots"></div>
+
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ========================= INFO BAR (melayang di bawah banner) ========================= -->
+    <section class="float-bar">
+        <div class="container">
+            <div class="float-grid" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="float-item">
+                    <div class="float-icon"><svg viewBox="0 0 24 24"><path d="M4 6H20M4 12H20M4 18H14"/></svg></div>
+                    <div><h3>16 Drinks &amp; Treats</h3><p>Beverages, food, pastry &amp; cake</p></div>
+                </div>
+                <div class="float-item">
+                    <div class="float-icon"><svg viewBox="0 0 24 24"><path d="M6 8H18L19 21H5L6 8Z"/><path d="M9 8V6A3 3 0 0 1 15 6V8"/></svg></div>
+                    <div><h3>Pickup or Delivery</h3><p>Your choice, at checkout</p></div>
+                </div>
+                <div class="float-item">
+                    <div class="float-icon"><svg viewBox="0 0 24 24"><path d="M21 11.5A8.5 8.5 0 0 1 8.4 19L3 20.5L4.6 15.3A8.5 8.5 0 1 1 21 11.5Z"/></svg></div>
+                    <div><h3>Order via WhatsApp</h3><p>Sent in a few taps</p></div>
+                </div>
+                <div class="float-item">
+                    <div class="float-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7V12L15 14"/></svg></div>
+                    <div><h3>Open Every Day</h3><p>10.00 AM - 9.00 PM</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================= MENU ========================= -->
+    <section class="menu-section" id="menu">
+        <div class="container">
+
+            <div class="menu-heading">
+                <div class="section-label">MADE WITH LOVE & MATCHA</div>
+                <h2 class="section-title">Find Your Favorite</h2>
+                <p class="section-description">
+                    Explore our carefully crafted selection
+                    of beverages and sweet treats.
+                </p>
+            </div>
+
+            <!-- CATEGORY BUTTONS -->
+            <div class="category-tabs">
+                <button class="category-tab active" onclick="filterMenu('all', this)">All Menu</button>
+                <button class="category-tab" onclick="filterMenu('beverage', this)">Beverages</button>
+                <button class="category-tab" onclick="filterMenu('food', this)">Food</button>
+                <button class="category-tab" onclick="filterMenu('pastry', this)">Pastry</button>
+                <button class="category-tab" onclick="filterMenu('cake', this)">Cake</button>
+            </div>
+
+            <!-- PRODUCT GRID (dibuat otomatis dari data di bagian JavaScript) -->
+            <div class="product-container" id="product-container"></div>
+
+            <div class="empty-message" id="empty-message">
+                <h3>No products found.</h3>
+                <p>Please select another category.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ========================= PROMOTION ========================= -->
+    <section class="promotion">
+        <div class="container">
+            <div class="promo-box">
+                <div class="promo-text">
+                    <div class="small-label">A PERFECT PAIRING</div>
+                    <h2>Make Your Matcha Moment Better</h2>
+                    <p>
+                        Enjoy your favorite matcha with
+                        our delicious pastry selections.
+                        Discover the perfect pairing for your day.
+                    </p>
+                </div>
+                <a href="cart.html" class="promo-button">Start Your Order →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================= FOOTER ========================= -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-container">
+
+                <div class="footer-about">
+                    <div class="footer-logo">Matcha<span>Better</span></div>
+                    <p>
+                        Better Matcha, Better Moments.
+                        Bringing happiness and comfort
+                        through every cup of matcha.
+                    </p>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <a href="index.html">Home</a>
+                    <a href="menu.html">Menu</a>
+                    <a href="articles.html">Articles</a>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Information</h3>
+                    <a href="about.html">About Us</a>
+                    <a href="contact.html">Contact</a>
+                    <a href="cart.html">My Cart</a>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Contact Us</h3>
+                    <p>📍 Jl. Ir. Soekarno No. 69, Madegondo, Sukoharjo</p>
+                    <p>📧 matchabetter@email.com</p>
+                    <p>🕒 10.00 AM - 9.00 PM</p>
+                    <p>📱 Instagram: @matchabetter</p>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <p>© 2026 Matcha Better. All Rights Reserved.</p>
+                <p>Better Matcha, Better Moments.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- NOTIFIKASI KERANJANG -->
+    <div class="toast" id="toast"><span id="toast-text"></span><a href="cart.html">View Cart →</a></div>
+
+    <!-- ========================= JAVASCRIPT ========================= -->
+    <script>
+        /* ------------------------------------------------------------
+           DATA MENU
+           - type : tampil sebagai label kartu (beverage / food)
+           - tags : kategori tambahan untuk tab filter
+                    (pastry, cake)
+
+           GAMBAR:
+           Setiap menu memakai foto dari folder "images/" dengan nama
+           file yang SAMA dengan id menu, contoh:
+               images/uji-matcha-latte.jpg
+               images/matcha-cheesecake.jpg
+           Jika sebuah foto gagal dimuat, otomatis diganti ilustrasi
+           SVG buatan sendiri (lihat ART di bawah) sebagai cadangan.
+        ------------------------------------------------------------ */
+        /* Ilustrasi SVG di bawah ini hanya dipakai sebagai CADANGAN. */
+        const GREEN = '#8DB255', MILK = '#F7F2E7';
+
+        const svgWrap = (inner, c1, c2) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><clipPath id="gl"><path d="M150 60H250L240 238Q200 246 160 238Z"/></clipPath></defs><rect width="400" height="280" fill="url(#bg)"/><circle cx="335" cy="45" r="75" fill="#fff" opacity=".25"/><circle cx="55" cy="245" r="55" fill="#fff" opacity=".2"/><ellipse cx="200" cy="252" rx="125" ry="12" fill="#344634" opacity=".14"/>${inner}</svg>`;
+        const D = (inner) => svgWrap(inner, '#E9EFDD', '#C5D3AE');   // latar minuman
+        const F = (inner) => svgWrap(inner, '#FAF3E4', '#E9DEC3');   // latar makanan
+
+        const ICE = `<g fill="#fff" opacity=".35"><rect x="162" y="72" width="30" height="30" rx="6" transform="rotate(12 177 87)"/><rect x="205" y="85" width="30" height="30" rx="6" transform="rotate(-15 220 100)"/><rect x="170" y="125" width="28" height="28" rx="6" transform="rotate(20 184 139)"/></g>`;
+        const glass = (layers, extra = '') => `<g clip-path="url(#gl)">${layers.map(([y, c]) => `<rect x="140" y="${y}" width="120" height="200" fill="${c}"/>`).join('')}${ICE}</g><path d="M150 60H250L240 238Q200 246 160 238Z" fill="#fff" opacity=".12"/><path d="M150 60H250L240 238Q200 246 160 238Z" fill="none" stroke="#fff" stroke-width="4" opacity=".85"/><path d="M162 80L168 215" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/><rect x="214" y="18" width="10" height="150" rx="5" fill="#F4F1E8" transform="rotate(7 219 90)"/>${extra}`;
+
+        const SB = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -4Q-18 -2 -16 16Q-9 34 0 38Q9 34 16 16Q18 -2 0 -4Z" fill="#E5384F"/><path d="M-11 -4L0 -16L11 -4L0 1Z" fill="#4E8A3E"/><g fill="#FFE9A8"><circle cx="-5" cy="12" r="1.6"/><circle cx="5" cy="14" r="1.6"/><circle cx="0" cy="24" r="1.6"/></g></g>`;
+        const PLATE = `<ellipse cx="200" cy="228" rx="150" ry="28" fill="#fff"/><ellipse cx="200" cy="225" rx="122" ry="20" fill="#F1EEE4"/>`;
+
+        const cookie = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#9DB36B" stroke="#7F9A55" stroke-width="5"/><g fill="#F7F2E7"><circle cx="${cx - r * .35}" cy="${cy - r * .3}" r="5"/><circle cx="${cx + r * .3}" cy="${cy - r * .1}" r="4"/><circle cx="${cx - r * .1}" cy="${cy + r * .4}" r="5"/></g><g fill="#4B3A2A"><circle cx="${cx + r * .1}" cy="${cy - r * .45}" r="3.5"/><circle cx="${cx - r * .45}" cy="${cy + r * .15}" r="3.5"/><circle cx="${cx + r * .45}" cy="${cy + r * .35}" r="3.5"/></g>`;
+
+        const croissant = (matcha) => {
+            const seg = [[105, 205, -62, 24, 40], [145, 165, -34, 30, 48], [200, 148, 0, 36, 54], [255, 165, 34, 30, 48], [295, 205, 62, 24, 40]];
+            return `<g stroke="#C98A3C" stroke-width="3">` +
+                seg.map(([x, y, a, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${matcha ? '#DCA855' : '#E8B45E'}" transform="rotate(${a} ${x} ${y})"/>`).join('') + `</g>` +
+                (matcha
+                    ? `<path d="M118 185Q200 100 282 185" fill="none" stroke="${GREEN}" stroke-width="12" stroke-linecap="round" stroke-dasharray="26 10"/>`
+                    : `<path d="M120 180Q200 120 285 180" fill="none" stroke="#fff" stroke-width="5" opacity=".35" stroke-linecap="round"/>`);
+        };
+
+        const ART = {
+            'uji-matcha-latte': D(glass([[60, GREEN], [120, MILK]])),
+
+            'strawberry-uji-matcha': D(glass([[60, GREEN], [105, MILK], [165, '#EF7C98']], SB(252, 40, .9))),
+
+            'mango-uji-matcha': D(glass([[60, GREEN], [105, MILK], [165, '#F6B73C']],
+                `<g transform="translate(252 66) rotate(25)"><path d="M-22 0A22 22 0 0 0 22 0Z" fill="#F7B733"/><path d="M-22 0H22" stroke="#E9962A" stroke-width="3"/></g>`)),
+
+            'sea-salt-matcha': D(glass([[60, MILK], [98, GREEN]],
+                `<g fill="#CFCFC5"><circle cx="185" cy="72" r="2"/><circle cx="205" cy="80" r="2"/><circle cx="225" cy="70" r="2"/><circle cx="195" cy="88" r="1.6"/><circle cx="235" cy="85" r="1.6"/></g>`)),
+
+            'matcha-oat-latte': D(glass([[60, GREEN], [130, '#D9C29A']],
+                `<g fill="#E3CB9A" stroke="#B89A66" stroke-width="2"><ellipse cx="100" cy="238" rx="12" ry="5" transform="rotate(-25 100 238)"/><ellipse cx="122" cy="244" rx="12" ry="5" transform="rotate(15 122 244)"/><ellipse cx="88" cy="222" rx="12" ry="5" transform="rotate(40 88 222)"/></g>`)),
+
+            'matcha-cloud': D(glass([[78, GREEN], [150, '#F2EBDD']],
+                `<ellipse cx="200" cy="66" rx="58" ry="30" fill="#FBF8EF"/><ellipse cx="170" cy="72" rx="30" ry="20" fill="#FBF8EF"/><ellipse cx="232" cy="72" rx="30" ry="20" fill="#FBF8EF"/><g fill="${GREEN}"><circle cx="190" cy="52" r="3"/><circle cx="210" cy="48" r="3"/><circle cx="200" cy="60" r="2.5"/></g>`)),
+
+            'pure-matcha': D(`<path d="M105 125Q108 225 200 238Q292 225 295 125Z" fill="#EFE8D6"/><path d="M120 190Q200 215 280 190" fill="none" stroke="#B9AE93" stroke-width="3" opacity=".6"/><ellipse cx="200" cy="125" rx="95" ry="20" fill="#E4DCC6"/><ellipse cx="200" cy="127" rx="84" ry="14" fill="${GREEN}"/><ellipse cx="200" cy="125" rx="60" ry="8" fill="#B3D17E"/><rect x="318" y="165" width="22" height="46" rx="8" fill="#D8B77A"/><path d="M318 205Q310 250 322 262M329 207V264M340 205Q348 250 336 262" stroke="#D8B77A" stroke-width="4" fill="none" stroke-linecap="round"/>`),
+
+            'matcha-espresso': D(glass([[60, GREEN], [112, '#C9A27A'], [160, '#4A2F22']],
+                `<g fill="#4A2F22"><ellipse cx="290" cy="238" rx="13" ry="9" transform="rotate(-25 290 238)"/><ellipse cx="312" cy="244" rx="13" ry="9" transform="rotate(20 312 244)"/></g><g stroke="#2E1B12" stroke-width="2" fill="none"><path d="M280 236L300 240"/><path d="M302 238L322 250"/></g>`)),
+
+            'matcha-cookies': F(`${PLATE}${cookie(150, 170, 50)}${cookie(252, 165, 50)}${cookie(200, 205, 48)}`),
+
+            'matcha-cheesecake': F(`${PLATE}<path d="M130 150L270 150L200 98Z" fill="#B9D18A"/><rect x="130" y="150" width="140" height="40" fill="#DCE6B6"/><rect x="130" y="190" width="140" height="26" rx="4" fill="#B98A5A"/><g fill="#6F9244" opacity=".6"><circle cx="190" cy="132" r="3"/><circle cx="215" cy="140" r="3"/><circle cx="170" cy="144" r="2.5"/><circle cx="235" cy="145" r="2.5"/><circle cx="200" cy="120" r="2.5"/></g><path d="M136 160H264" stroke="#fff" stroke-width="3" opacity=".4"/>`),
+
+            'matcha-brownies': F(`${PLATE}<rect x="120" y="160" width="90" height="62" rx="10" fill="#4A2C20"/><rect x="205" y="152" width="90" height="62" rx="10" fill="#5A3827"/><rect x="160" y="105" width="90" height="62" rx="10" fill="#3E2318"/><g stroke="${GREEN}" stroke-width="6" stroke-dasharray="3 9" stroke-linecap="round"><path d="M135 180H195"/><path d="M220 172H282"/><path d="M175 125H238"/></g><g fill="#7A503A"><circle cx="150" cy="200" r="3"/><circle cx="255" cy="195" r="3"/><circle cx="195" cy="150" r="3"/></g>`),
+
+            'matcha-croissant': F(croissant(true)),
+
+            'strawberry-shortcake': F(`${PLATE}<rect x="130" y="196" width="140" height="26" rx="6" fill="#F3D79B"/><rect x="126" y="184" width="148" height="16" rx="8" fill="#FFFDF4"/><rect x="130" y="158" width="140" height="28" rx="6" fill="#F3D79B"/><rect x="126" y="146" width="148" height="16" rx="8" fill="#FFFDF4"/>${SB(165, 108)}${SB(235, 108)}`),
+
+            'matcha-roll-cake': F(`${PLATE}<circle cx="200" cy="140" r="72" fill="#7BA146"/><circle cx="201" cy="141" r="62" fill="#F4EEDC"/><circle cx="201" cy="141" r="54" fill="${GREEN}"/><circle cx="202" cy="142" r="44" fill="#F4EEDC"/><circle cx="202" cy="142" r="36" fill="${GREEN}"/><circle cx="203" cy="143" r="26" fill="#F4EEDC"/><circle cx="203" cy="143" r="18" fill="${GREEN}"/><circle cx="204" cy="144" r="8" fill="#F4EEDC"/>`),
+
+            'butter-croissant': F(croissant(false)),
+
+            'matcha-mochi': F(`${PLATE}<ellipse cx="140" cy="190" rx="52" ry="38" fill="#B5D08A"/><ellipse cx="140" cy="176" rx="30" ry="12" fill="#fff" opacity=".35"/><ellipse cx="262" cy="190" rx="52" ry="38" fill="#B5D08A"/><ellipse cx="262" cy="176" rx="30" ry="12" fill="#fff" opacity=".35"/><path d="M152 150A48 44 0 0 1 248 150Z" fill="#B5D08A"/><ellipse cx="200" cy="150" rx="48" ry="14" fill="${MILK}"/><ellipse cx="200" cy="150" rx="30" ry="8" fill="#7FA24E"/><ellipse cx="190" cy="125" rx="22" ry="9" fill="#fff" opacity=".35"/>`)
+        };
+
+        const IMG = (id) => `images/${id}.jpg`;
+        const FALLBACK = (id) => 'data:image/svg+xml;utf8,' + encodeURIComponent(ART[id]);
+
+        const products = [
+            // ---------- BEVERAGES ----------
+            { id: 'uji-matcha-latte', name: 'Uji Matcha Latte', price: 38000, type: 'beverage', tags: [],
+              desc: 'Premium matcha blended with creamy fresh milk for a smooth and rich taste.' },
+
+            { id: 'strawberry-uji-matcha', name: 'Strawberry Uji Matcha', price: 45000, type: 'beverage', tags: [],
+              desc: 'A delightful combination of sweet strawberry, fresh milk, and premium matcha.' },
+
+            { id: 'mango-uji-matcha', name: 'Mango Uji Matcha', price: 45000, type: 'beverage', tags: [],
+              desc: 'Tropical mango sweetness meets the earthy taste of Japanese matcha.' },
+
+            { id: 'sea-salt-matcha', name: 'Sea Salt Matcha', price: 42000, type: 'beverage', tags: [],
+              desc: 'Creamy matcha topped with delicate sea salt foam for a unique sweet and savory taste.' },
+
+            { id: 'matcha-oat-latte', name: 'Matcha Oat Latte', price: 40000, type: 'beverage', tags: [],
+              desc: 'Smooth matcha with creamy oat milk for a comforting plant-based drink.' },
+
+            { id: 'matcha-cloud', name: 'Matcha Cloud', price: 43000, type: 'beverage', tags: [],
+              desc: 'A refreshing matcha drink finished with a soft and creamy cloud topping.' },
+
+            { id: 'pure-matcha', name: 'Pure Matcha', price: 32000, type: 'beverage', tags: [],
+              desc: 'Authentic Japanese matcha whisked with water to bring out its natural flavor.' },
+
+            { id: 'matcha-espresso', name: 'Matcha Espresso', price: 45000, type: 'beverage', tags: [],
+              desc: 'A bold combination of Japanese matcha and rich espresso for coffee lovers.' },
+
+            // ---------- FOOD ----------
+            { id: 'matcha-cookies', name: 'Matcha Cookies', price: 22000, type: 'food', tags: ['pastry'],
+              desc: 'Soft and buttery cookies with a delightful matcha flavor in every bite.' },
+
+            { id: 'matcha-cheesecake', name: 'Matcha Cheesecake', price: 35000, type: 'food', tags: ['cake'],
+              desc: 'Creamy cheesecake infused with matcha and a buttery biscuit base.' },
+
+            { id: 'matcha-brownies', name: 'Matcha Brownies', price: 25000, type: 'food', tags: ['cake'],
+              desc: 'Rich, fudgy brownies with a delicate matcha flavor and soft texture.' },
+
+            { id: 'matcha-croissant', name: 'Matcha Croissant', price: 28000, type: 'food', tags: ['pastry'],
+              desc: 'Flaky buttery croissant filled with smooth and delicious matcha cream.' },
+
+            { id: 'strawberry-shortcake', name: 'Strawberry Shortcake', price: 32000, type: 'food', tags: ['cake'],
+              desc: 'Light sponge cake layered with fresh strawberries and whipped cream.' },
+
+            { id: 'matcha-roll-cake', name: 'Matcha Roll Cake', price: 30000, type: 'food', tags: ['cake'],
+              desc: 'Soft matcha sponge cake rolled with a light creamy filling.' },
+
+            { id: 'butter-croissant', name: 'Butter Croissant', price: 20000, type: 'food', tags: ['pastry'],
+              desc: 'Classic golden croissant with delicate layers and buttery aroma.' },
+
+            { id: 'matcha-mochi', name: 'Matcha Mochi', price: 18000, type: 'food', tags: ['pastry'],
+              desc: 'Soft and chewy Japanese mochi with a delightful matcha-inspired filling.' }
+        ];
+
+        const CART_ICON = `
+            <svg viewBox="0 0 24 24">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>`;
+
+        const rupiah = (n) => 'Rp' + n.toLocaleString('id-ID');
+
+        /* ---------- RENDER ---------- */
+        const container = document.getElementById('product-container');
+
+        products.forEach(p => {
+            p.img = IMG(p.id);
+            const categories = [p.type, ...p.tags];
+
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.dataset.category = categories.join(' ');
+
+            card.innerHTML = `
+                                <img src="${p.img}" alt="${p.name}" loading="lazy">
+                <div class="product-info">
+                    <div class="product-category">${p.type}</div>
+                    <h3>${p.name}</h3>
+                    <p>${p.desc}</p>
+                    <div class="product-bottom">
+                        <span class="product-price">${rupiah(p.price)}</span>
+                        <button class="add-cart" title="Add to Cart" aria-label="Add ${p.name} to cart">${CART_ICON}</button>
+                    </div>
+                </div>`;
+
+            // Jika foto gagal dimuat, pakai ilustrasi cadangan
+            const imgEl = card.querySelector('img');
+            imgEl.addEventListener('error', () => {
+                imgEl.onerror = null;
+                imgEl.src = FALLBACK(p.id);
+            });
+
+            card.querySelector('.add-cart').addEventListener('click', () =>
+                addToCart(p.id, p.name, p.price, p.img, p.type));
+
+            container.appendChild(card);
+        });
+
+        /* ---------- FILTER MENU ---------- */
+        function filterMenu(category, button) {
+            const cards = document.querySelectorAll('.product-card');
+            const tabs = document.querySelectorAll('.category-tab');
+            const emptyMessage = document.getElementById('empty-message');
+            let visible = 0;
+
+            tabs.forEach(tab => tab.classList.remove('active'));
+            button.classList.add('active');
+
+            cards.forEach(card => {
+                const cats = card.dataset.category.split(' ');
+                const show = category === 'all' || cats.includes(category);
+                card.style.display = show ? 'block' : 'none';
+                if (show) visible++;
+            });
+
+            emptyMessage.style.display = visible === 0 ? 'block' : 'none';
+        }
+
+        /* ---------- ADD TO CART ---------- */
+        function addToCart(id, name, price, image, category) {
+            let cart = JSON.parse(localStorage.getItem('matchaBetterCart')) || [];
+            const existing = cart.find(item => item.id === id);
+
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ id, name, price, image, category, qty: 1 });
+            }
+
+            localStorage.setItem('matchaBetterCart', JSON.stringify(cart));
+            showToast(name + ' added to cart ✓');
+        }
+
+        /* ---------- NOTIFIKASI ---------- */
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+    </script>
+
+    <!-- ========================= BANNER SCRIPT ========================= -->
+    <script>
+        (function () {
+            const slider = document.getElementById('slider');
+            const slides = Array.from(slider.querySelectorAll('.slide'));
+            const dotsBox = document.getElementById('sliderDots');
+            const INTERVAL = 3500;            // ganti kecepatan geser (milidetik)
+            let current = 0;
+            let timer = null;
+
+            const dots = slides.map(function (_, i) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+                b.addEventListener('click', function () { show(i); restart(); });
+                dotsBox.appendChild(b);
+                return b;
+            });
+
+            function show(n) {
+                current = (n + slides.length) % slides.length;
+                slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+                dots.forEach(function (d, i) { d.classList.toggle('active', i === current); });
+            }
+            function start() {
+                if (timer) return;
+                timer = setInterval(function () { show(current + 1); }, INTERVAL);
+            }
+            function stop() { clearInterval(timer); timer = null; }
+            function restart() { stop(); start(); }
+
+            let startX = 0;
+            slider.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; stop(); }, { passive: true });
+            slider.addEventListener('touchend', function (e) {
+                const dx = e.changedTouches[0].clientX - startX;
+                if (Math.abs(dx) > 50) show(dx < 0 ? current + 1 : current - 1);
+                start();
+            }, { passive: true });
+
+            document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+
+            // Tombol di banner yang langsung memilih kategori menu
+            document.querySelectorAll('[data-filter]').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    const cat = link.getAttribute('data-filter');
+                    const tab = Array.from(document.querySelectorAll('.category-tab'))
+                        .find(function (t) { return (t.getAttribute('onclick') || '').indexOf("'" + cat + "'") !== -1; });
+                    if (tab) filterMenu(cat, tab);
+                });
+            });
+
+            show(0);
+            start();
+            // Langsung bergerak begitu halaman dibuka: geser pertama lebih cepat
+            setTimeout(function () { if (current === 0) { show(1); restart(); } }, 1500);
+            window.addEventListener('pageshow', function () { start(); });
+        })();
+    </script>
+
+</body>
+</html>

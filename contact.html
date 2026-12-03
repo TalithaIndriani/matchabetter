@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | Matcha Better</title>
+
+    <style>
+        /* ========================= GENERAL ========================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --leaf-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='0.16' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M34 22C52 33 54 55 34 78C14 55 16 33 34 22Z'/%3E%3Cpath d='M34 34V72'/%3E%3Cg transform='rotate(62 112 112)'%3E%3Cpath d='M112 88C130 99 132 121 112 144C92 121 94 99 112 88Z'/%3E%3Cpath d='M112 100V138'/%3E%3C/g%3E%3Ccircle cx='126' cy='30' r='3'/%3E%3Ccircle cx='24' cy='122' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+            --leaf-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%2340583D' stroke-opacity='0.09' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M34 22C52 33 54 55 34 78C14 55 16 33 34 22Z'/%3E%3Cpath d='M34 34V72'/%3E%3Cg transform='rotate(62 112 112)'%3E%3Cpath d='M112 88C130 99 132 121 112 144C92 121 94 99 112 88Z'/%3E%3Cpath d='M112 100V138'/%3E%3C/g%3E%3Ccircle cx='126' cy='30' r='3'/%3E%3Ccircle cx='24' cy='122' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #F8F6F0;
+            color: #344634;
+            line-height: 1.6;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        .container { width: 90%; max-width: 1200px; margin: auto; }
+
+        /* ========================= NAVBAR ========================= */
+        header {
+            background-color: #F8F6F0;
+            padding: 20px 0;
+            border-bottom: 1px solid #E5E2D8;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 26px; font-weight: bold; color: #40583D; letter-spacing: 1px; }
+        .logo span { color: #91A17D; }
+        .nav-menu { display: flex; align-items: center; gap: 28px; }
+        .nav-menu a { font-size: 14px; color: #40583D; transition: 0.3s; }
+        .nav-menu a:hover { color: #91A17D; }
+        .cart-button {
+            background-color: #40583D;
+            color: white !important;
+            padding: 10px 18px;
+            border-radius: 30px;
+        }
+        .cart-button:hover { background-color: #687D5B; }
+
+        /* ========================= HERO ========================= */
+        .page-hero { padding: 30px 0 0; }
+        /* Banner slider (gaya Home) */
+        .slider {
+            position: relative;
+            height: clamp(430px, 50vw, 540px);
+            border-radius: 28px;
+            overflow: hidden;
+            background: #344634;
+            box-shadow: 0 14px 40px rgba(52, 70, 52, 0.18);
+            text-align: left;
+        }
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.9s ease, visibility 0.9s;
+        }
+        .slide.active { opacity: 1; visibility: visible; z-index: 1; }
+
+        .slide-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                var(--leaf-light),
+                radial-gradient(circle at 78% 22%, rgba(201, 216, 178, 0.45), transparent 45%),
+                radial-gradient(circle at 15% 85%, rgba(130, 145, 110, 0.55), transparent 50%),
+                linear-gradient(135deg, #344634, #5E7A55);
+        }
+        .slide-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.1);
+            transition: transform 7s ease-out;
+        }
+        .slide.active .slide-bg img { transform: scale(1); }
+        .slide::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(35, 52, 34, 0.85) 0%, rgba(35, 52, 34, 0.55) 48%, rgba(35, 52, 34, 0.08) 100%);
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 2;
+            padding: 0 80px;
+            max-width: 680px;
+            color: #fff;
+        }
+        .slide-content > * {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .slide.active .slide-content > * { opacity: 1; transform: none; }
+        .slide.active .slide-content > *:nth-child(1) { transition-delay: 0.25s; }
+        .slide.active .slide-content > *:nth-child(2) { transition-delay: 0.4s; }
+        .slide.active .slide-content > *:nth-child(3) { transition-delay: 0.55s; }
+        .slide.active .slide-content > *:nth-child(4) { transition-delay: 0.7s; }
+
+        .slide-label { color: #D7DFC9; font-size: 13px; font-weight: bold; letter-spacing: 3px; margin-bottom: 14px; }
+        .slide-title { font-size: 54px; line-height: 1.15; margin-bottom: 18px; }
+        .slide-title span { color: #C9D8B2; }
+        .slide-text { font-size: 17px; color: #EEF1E8; margin-bottom: 28px; max-width: 520px; }
+        .slide-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-white { background: #F8F6F0; color: #40583D; }
+        .btn-white:hover { background: #D7DFC9; }
+        .btn-outline { background: transparent; border: 2px solid rgba(255, 255, 255, 0.85); color: #fff; padding: 12px 26px; }
+        .btn-outline:hover { background: rgba(255, 255, 255, 0.15); }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 22px;
+            left: 0;
+            right: 0;
+            z-index: 5;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .slider-dots button {
+            width: 10px;
+            height: 10px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            padding: 0;
+            transition: 0.4s;
+        }
+        .slider-dots button.active { width: 32px; background: #fff; }
+
+        @media (max-width: 900px) {
+            .slide-content { padding: 0 64px; }
+            .slide-title { font-size: 42px; }
+        }
+        @media (max-width: 600px) {
+            .slider { border-radius: 20px; height: 470px; }
+            .slide::after { background: linear-gradient(180deg, rgba(35, 52, 34, 0.45) 0%, rgba(35, 52, 34, 0.88) 100%); }
+            .slide { align-items: flex-end; padding-bottom: 60px; }
+            .slide-content { padding: 0 26px; }
+            .slide-title { font-size: 31px; margin-bottom: 12px; }
+            .slide-text { font-size: 15px; margin-bottom: 20px; }
+            .btn { padding: 12px 22px; }
+            .btn-outline { padding: 10px 20px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .slide, .slide-bg img, .slide-content > * { transition: none; }
+        }
+        .small-label {
+            color: #82916E;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        .small-label {
+            color: #82916E;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        /* ========================= CONTACT CARDS ========================= */
+        .quick { padding: 0 0 50px; margin-top: -44px; position: relative; z-index: 6; }
+        .slider-dots { bottom: 62px; }
+        @media (max-width: 600px) {
+            .quick { margin-top: 18px; padding-bottom: 36px; }
+            .slider-dots { bottom: 22px; }
+        }
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            background: #FFFFFF;
+            border-radius: 20px;
+            box-shadow: 0 14px 40px rgba(52, 70, 52, 0.14);
+            overflow: hidden;
+        }
+        .quick-card {
+            display: grid;
+            grid-template-columns: 48px 1fr;
+            grid-template-rows: auto auto;
+            align-content: center;
+            align-items: center;
+            column-gap: 14px;
+            padding: 22px 24px;
+            border-right: 1px solid #EFECE3;
+            transition: 0.3s;
+        }
+        .quick-card:last-child { border-right: none; }
+        a.quick-card:hover { background: #F6F8F0; }
+        .quick-icon {
+            grid-row: 1 / span 2;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #E5E8DC;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .quick-icon svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: #40583D;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .quick-card h3 { font-size: 15px; color: #40583D; line-height: 1.3; align-self: end; }
+        .quick-card p { font-size: 13px; color: #77786F; line-height: 1.4; word-break: break-word; align-self: start; }
+
+        /* ========================= FORM + INFO ========================= */
+        .contact-main { padding: 20px 0 70px; scroll-margin-top: 90px; background-image: var(--leaf-dark); }
+        #find-us { scroll-margin-top: 90px; }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+        .panel {
+            background: #FFFFFF;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 4px 15px rgba(52, 70, 52, 0.06);
+        }
+        .section-label {
+            font-size: 12px;
+            color: #82916E;
+            letter-spacing: 3px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .panel h2 { font-size: 30px; color: #344634; margin-bottom: 10px; line-height: 1.3; }
+        .panel > p { color: #77786F; margin-bottom: 24px; font-size: 15px; }
+
+        .field { margin-bottom: 18px; }
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            color: #40583D;
+            margin-bottom: 6px;
+        }
+        .field input, .field select, .field textarea {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #D9DDCF;
+            border-radius: 12px;
+            background: #FBFAF6;
+            font-family: inherit;
+            font-size: 15px;
+            color: #344634;
+            outline: none;
+            transition: 0.2s;
+        }
+        .field textarea { min-height: 130px; resize: vertical; }
+        .field input:focus, .field select:focus, .field textarea:focus {
+            border-color: #82916E;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(130, 145, 110, 0.18);
+        }
+        .field.error input, .field.error textarea { border-color: #C0574B; }
+        .error-text { display: none; color: #C0574B; font-size: 12px; margin-top: 5px; }
+        .field.error .error-text { display: block; }
+
+        .send-button {
+            width: 100%;
+            background-color: #40583D;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+        .send-button:hover { background-color: #687D5B; }
+        .form-note { margin-top: 12px; font-size: 12px; color: #8A8B80; text-align: center; }
+
+        .info-list { list-style: none; margin-top: 6px; }
+        .info-list li {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            padding: 14px 0;
+            border-bottom: 1px solid #EFECE3;
+            font-size: 15px;
+        }
+        .info-list li:last-child { border-bottom: none; }
+        .info-list .label {
+            min-width: 92px;
+            color: #82916E;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding-top: 2px;
+        }
+        .info-list a { color: #40583D; font-weight: bold; word-break: break-word; }
+        .info-list a:hover { text-decoration: underline; }
+
+        .map-button {
+            display: inline-block;
+            margin-top: 22px;
+            background: #E5E8DC;
+            color: #40583D;
+            padding: 12px 22px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .map-button:hover { background: #D7DFC9; }
+
+        /* ========================= FAQ ========================= */
+        .faq { padding: 60px 0 70px; background: #FFFFFF; }
+        .section-heading { text-align: center; margin-bottom: 36px; }
+        .section-title { font-size: 38px; color: #344634; margin-bottom: 12px; }
+        .section-description { max-width: 600px; margin: auto; color: #77786F; }
+        .faq-list { max-width: 800px; margin: auto; }
+        .faq-list details {
+            background: #F8F6F0;
+            border-radius: 14px;
+            padding: 18px 22px;
+            margin-bottom: 12px;
+        }
+        .faq-list summary {
+            font-weight: bold;
+            color: #40583D;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        .faq-list summary::-webkit-details-marker { display: none; }
+        .faq-list summary::after { content: "+"; font-size: 22px; color: #82916E; line-height: 1; }
+        .faq-list details[open] summary::after { content: "−"; }
+        .faq-list details p { margin-top: 12px; color: #77786F; font-size: 15px; }
+
+        /* ========================= CTA ========================= */
+        .promotion { padding: 70px 0 80px; }
+        .promo-box {
+            background-color: #40583D;
+            background-image: var(--leaf-light), radial-gradient(circle at 90% 10%, rgba(201, 216, 178, 0.30), transparent 45%);
+            color: white;
+            border-radius: 20px;
+            padding: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 30px;
+        }
+        .promo-text .small-label { color: #D7DFC9; }
+        .promo-text h2 { font-size: 36px; margin-bottom: 10px; }
+        .promo-text p { color: #E4E9DE; max-width: 550px; }
+        .promo-button {
+            background-color: #F8F6F0;
+            color: #40583D;
+            padding: 13px 25px;
+            border-radius: 30px;
+            white-space: nowrap;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .promo-button:hover { background-color: #D7DFC9; }
+
+        /* ========================= FOOTER ========================= */
+        .footer { background-color: #344634; color: white; padding: 60px 0 25px; }
+        .footer-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-logo { font-size: 26px; font-weight: bold; margin-bottom: 15px; }
+        .footer-logo span { color: #B8C7A5; }
+        .footer-about p { color: #D5DDD0; font-size: 14px; max-width: 300px; }
+        .footer-column h3 { font-size: 16px; margin-bottom: 18px; }
+        .footer-column a, .footer-column p {
+            display: block;
+            color: #D5DDD0;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .footer-column a:hover { color: white; }
+        .footer-bottom {
+            border-top: 1px solid #647260;
+            padding-top: 20px;
+            text-align: center;
+            color: #D5DDD0;
+            font-size: 13px;
+        }
+
+        /* ========================= COLOR UPGRADE ========================= */
+        /* Latar bagian formulir */
+        .contact-main {
+            background-color: #E9EEDF;
+            background-image: var(--leaf-dark);
+            padding: 60px 0 70px;
+            margin-top: 10px;
+        }
+
+        /* Panel formulir: garis hijau di atas */
+        .contact-grid .panel:first-child { border-top: 6px solid #82916E; }
+        .contact-grid .panel:first-child h2 { color: #40583D; }
+        .send-button { background: linear-gradient(135deg, #40583D, #5E7A55); }
+        .send-button:hover { background: linear-gradient(135deg, #344634, #40583D); }
+
+        /* Panel lokasi: hijau tua */
+        #find-us {
+            background-color: #40583D;
+            background-image: var(--leaf-light), radial-gradient(circle at 90% 8%, rgba(201, 216, 178, 0.30), transparent 45%);
+            color: #FFFFFF;
+        }
+        #find-us h2 { color: #FFFFFF; }
+        #find-us > p { color: #E4E9DE; }
+        #find-us .section-label { color: #D7DFC9; }
+        #find-us .info-list li { border-bottom-color: rgba(255, 255, 255, 0.16); }
+        #find-us .info-list .label { color: #C9D8B2; }
+        #find-us .info-list a { color: #FFFFFF; }
+        #find-us .map-button { background: #F8F6F0; color: #40583D; }
+        #find-us .map-button:hover { background: #D7DFC9; }
+
+        /* FAQ berwarna */
+        .faq { background-color: #F3F1E8; background-image: var(--leaf-dark); }
+        .faq-list details {
+            background: #FFFFFF;
+            border-left: 5px solid #82916E;
+            box-shadow: 0 4px 15px rgba(52, 70, 52, 0.06);
+            transition: 0.3s;
+        }
+        .faq-list details[open] { background: #F4F8EC; border-left-color: #40583D; }
+        .faq-list summary::after {
+            width: 30px;
+            height: 30px;
+            flex: 0 0 30px;
+            border-radius: 50%;
+            background: #40583D;
+            color: #FFFFFF;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .faq .section-label { color: #6E8A5A; }
+
+        /* ========================= RESPONSIVE ========================= */
+        @media (max-width: 900px) {
+            .nav-menu { gap: 15px; }
+            .nav-menu a { font-size: 12px; }
+            .quick-grid { grid-template-columns: repeat(2, 1fr); }
+            .quick-card:nth-child(2) { border-right: none; }
+            .quick-card:nth-child(-n+2) { border-bottom: 1px solid #EFECE3; }
+            .contact-grid { grid-template-columns: 1fr; }
+            .footer-container { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .navbar { flex-direction: column; gap: 15px; }
+            .nav-menu { flex-wrap: wrap; justify-content: center; gap: 12px; }
+            .page-hero { padding: 20px 0 0; }
+            .quick-card { display: flex; flex-direction: column; text-align: center; gap: 8px; padding: 18px 12px; }
+            .quick-card p { font-size: 12px; }
+            .panel { padding: 28px 22px; }
+            .panel h2 { font-size: 26px; }
+            .section-title { font-size: 30px; }
+            .info-list li { flex-direction: column; gap: 4px; }
+            .promo-box { flex-direction: column; align-items: flex-start; padding: 35px 25px; }
+            .promo-text h2 { font-size: 28px; }
+            .footer-container { grid-template-columns: 1fr; gap: 25px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ========================= HEADER ========================= -->
+    <header>
+        <div class="container navbar">
+            <a href="index.html" class="logo">Matcha<span>Better</span></a>
+            <nav class="nav-menu">
+                <a href="index.html">Home</a>
+                <a href="menu.html">Menu</a>
+                <a href="articles.html">Articles</a>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+                <a href="cart.html" class="cart-button">Cart 🛒</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ========================= HERO ========================= -->
+    <section class="page-hero">
+        <div class="container">
+            <div class="slider" id="slider" role="region" aria-roledescription="carousel" aria-label="Contact Matcha Better highlights">
+
+                <!-- Slide 1 -->
+                <div class="slide active">
+                    <div class="slide-bg"><img src="images/banners/contact-1.jpg" alt="" onerror="this.onerror=function(){this.remove()};this.src='images/matcha-brownies.jpg'"></div>
+                    <div class="slide-content">
+                        <div class="slide-label">CONTACT US</div>
+                        <h1 class="slide-title">Let's Talk <span>Matcha.</span></h1>
+                        <p class="slide-text">Have a question, feedback, or an idea to share? Send us a message and we will get back to you as soon as we can.</p>
+                        <div class="slide-buttons">
+                            <a href="#contact-form-section" class="btn btn-white">Send a Message</a>
+                            <a href="https://wa.me/6281392374002" target="_blank" rel="noopener" class="btn btn-outline">Chat on WhatsApp</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 2 -->
+                <div class="slide">
+                    <div class="slide-bg"><img src="images/banners/contact-2.jpg" alt="" onerror="this.onerror=function(){this.remove()};this.src='images/matcha-cookies.jpg'"></div>
+                    <div class="slide-content">
+                        <div class="slide-label">ORDER ONLINE</div>
+                        <h2 class="slide-title">Pickup or Delivery, <span>Via WhatsApp</span></h2>
+                        <p class="slide-text">Pick your favorites, send your order in a few taps, and we will get it ready for you.</p>
+                        <div class="slide-buttons">
+                            <a href="menu.html" class="btn btn-white">See the Menu</a>
+                            <a href="cart.html" class="btn btn-outline">View Cart</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 3 -->
+                <div class="slide">
+                    <div class="slide-bg"><img src="images/banners/contact-3.jpg" alt="" onerror="this.onerror=function(){this.remove()};this.src='images/butter-croissant.jpg'"></div>
+                    <div class="slide-content">
+                        <div class="slide-label">VISIT US</div>
+                        <h2 class="slide-title">Come Say <span>Hello</span></h2>
+                        <p class="slide-text">Drop by for a cup of matcha and something sweet. Open every day, 10.00 AM - 9.00 PM.</p>
+                        <div class="slide-buttons">
+                            <a href="#find-us" class="btn btn-white">Find Us</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 4 -->
+                <div class="slide">
+                    <div class="slide-bg"><img src="images/banners/contact-4.jpg" alt="" onerror="this.onerror=function(){this.remove()};this.src='images/matcha-mochi.jpg'"></div>
+                    <div class="slide-content">
+                        <div class="slide-label">STAY CONNECTED</div>
+                        <h2 class="slide-title">Follow Our <span>Moments</span></h2>
+                        <p class="slide-text">See what is new at Matcha Better on Instagram, or read our matcha stories and tips.</p>
+                        <div class="slide-buttons">
+                            <a href="https://instagram.com/matchabetter" target="_blank" rel="noopener" class="btn btn-white">@matchabetter</a>
+                            <a href="articles.html" class="btn btn-outline">Read Articles</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="slider-dots" id="sliderDots"></div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================= QUICK CONTACT ========================= -->
+    <section class="quick">
+        <div class="container quick-grid">
+
+            <a class="quick-card" href="https://wa.me/6281392374002" target="_blank" rel="noopener">
+                <div class="quick-icon">
+                    <svg viewBox="0 0 24 24"><path d="M21 11.5A8.5 8.5 0 0 1 8.4 19L3 20.5L4.6 15.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+                </div>
+                <h3>WhatsApp</h3>
+                <p>Chat with us</p>
+            </a>
+
+            <a class="quick-card" href="https://instagram.com/matchabetter" target="_blank" rel="noopener">
+                <div class="quick-icon">
+                    <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7H17.01"/></svg>
+                </div>
+                <h3>Instagram</h3>
+                <p>@matchabetter</p>
+            </a>
+
+            <a class="quick-card" href="mailto:matchabetter@email.com">
+                <div class="quick-icon">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7L12 13L21 7"/></svg>
+                </div>
+                <h3>Email</h3>
+                <p>matchabetter@email.com</p>
+            </a>
+
+            <div class="quick-card">
+                <div class="quick-icon">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7V12L15 14"/></svg>
+                </div>
+                <h3>Opening Hours</h3>
+                <p>10.00 AM - 9.00 PM</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ========================= FORM + INFO ========================= -->
+    <section class="contact-main" id="contact-form-section">
+        <div class="container contact-grid">
+
+            <div class="panel">
+                <div class="section-label">SEND A MESSAGE</div>
+                <h2>We'd love to hear from you</h2>
+                <p>Fill in the form below. Your message will open in WhatsApp, ready to send to us.</p>
+
+                <form id="contactForm" novalidate>
+                    <div class="field" id="fieldName">
+                        <label for="name">Your Name</label>
+                        <input type="text" id="name" placeholder="e.g. Rina" autocomplete="name">
+                        <div class="error-text">Please enter your name.</div>
+                    </div>
+
+                    <div class="field">
+                        <label for="topic">Topic</label>
+                        <select id="topic">
+                            <option>Question about the menu</option>
+                            <option>Help with my order</option>
+                            <option>Feedback</option>
+                            <option>Collaboration</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="field" id="fieldMessage">
+                        <label for="message">Message</label>
+                        <textarea id="message" placeholder="Write your message here..."></textarea>
+                        <div class="error-text">Please write your message.</div>
+                    </div>
+
+                    <button type="submit" class="send-button">Send via WhatsApp</button>
+                    <div class="form-note">You will be taken to WhatsApp to send the message.</div>
+                </form>
+            </div>
+
+            <div class="panel" id="find-us">
+                <div class="section-label">FIND US</div>
+                <h2>Visit Matcha Better</h2>
+                <p>Come by for a cup, or order online for pickup or delivery.</p>
+
+                <ul class="info-list">
+                    <li>
+                        <span class="label">Address</span>
+                        <span>Jl. Ir. Soekarno No. 69, Dusun I, Madegondo, Sukoharjo<br>(near Universitas Sugeng Hartono)</span>
+                    </li>
+                    <li>
+                        <span class="label">Hours</span>
+                        <span>Every day, 10.00 AM - 9.00 PM</span>
+                    </li>
+                    <li>
+                        <span class="label">Order</span>
+                        <span>Online via WhatsApp (Pickup or Delivery)</span>
+                    </li>
+                    <li>
+                        <span class="label">WhatsApp</span>
+                        <a href="https://wa.me/6281392374002" target="_blank" rel="noopener">Chat on WhatsApp</a>
+                    </li>
+                </ul>
+
+                <a class="map-button" href="https://www.google.com/maps/search/?api=1&query=Universitas+Sugeng+Hartono+Solo+Baru" target="_blank" rel="noopener">Open in Google Maps →</a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ========================= FAQ ========================= -->
+    <section class="faq">
+        <div class="container">
+
+            <div class="section-heading">
+                <div class="section-label">FAQ</div>
+                <h2 class="section-title">Quick Answers</h2>
+                <p class="section-description">Things people often ask before they order.</p>
+            </div>
+
+            <div class="faq-list">
+                <details>
+                    <summary>How do I order?</summary>
+                    <p>Open the Menu page, add your favorites to the cart, then press the checkout button. Your order is sent to us through WhatsApp.</p>
+                </details>
+                <details>
+                    <summary>Can I pick up my order or have it delivered?</summary>
+                    <p>Both are available. Choose Pickup or Delivery in the cart. For delivery, add your address and we will confirm the delivery fee on WhatsApp.</p>
+                </details>
+                <details>
+                    <summary>What are your opening hours?</summary>
+                    <p>We are open every day from 10.00 AM to 9.00 PM.</p>
+                </details>
+                <details>
+                    <summary>I have a question about a product. Who can I ask?</summary>
+                    <p>Send us a message with the form above, or chat with us directly on WhatsApp using the button above.</p>
+                </details>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ========================= CTA ========================= -->
+    <section class="promotion">
+        <div class="container">
+            <div class="promo-box">
+                <div class="promo-text">
+                    <div class="small-label">READY TO ORDER?</div>
+                    <h2>Make Your Matcha Moment Better</h2>
+                    <p>
+                        Pick your favorite drinks and treats, then send your order
+                        to us through WhatsApp in a few taps.
+                    </p>
+                </div>
+                <a href="menu.html" class="promo-button">See the Menu →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================= FOOTER ========================= -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-container">
+
+                <div class="footer-about">
+                    <div class="footer-logo">Matcha<span>Better</span></div>
+                    <p>
+                        Better Matcha, Better Moments.
+                        Bringing happiness and comfort
+                        through every cup of matcha.
+                    </p>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <a href="index.html">Home</a>
+                    <a href="menu.html">Menu</a>
+                    <a href="articles.html">Articles</a>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Information</h3>
+                    <a href="about.html">About Us</a>
+                    <a href="contact.html">Contact</a>
+                    <a href="cart.html">My Cart</a>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Contact Us</h3>
+                    <p>📍 Jl. Ir. Soekarno No. 69, Madegondo, Sukoharjo</p>
+                    <p>📧 matchabetter@email.com</p>
+                    <p>🕒 10.00 AM - 9.00 PM</p>
+                    <p>📱 Instagram: @matchabetter</p>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <p>© 2026 Matcha Better. All Rights Reserved.</p>
+                <p>Better Matcha, Better Moments.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================= SCRIPT ========================= -->
+    <script>
+        // Nomor WhatsApp (format internasional, tanpa + atau 0 di depan)
+        const WA_NUMBER = '6281392374002';
+
+        const form = document.getElementById('contactForm');
+        const nameInput = document.getElementById('name');
+        const topicInput = document.getElementById('topic');
+        const messageInput = document.getElementById('message');
+        const fieldName = document.getElementById('fieldName');
+        const fieldMessage = document.getElementById('fieldMessage');
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const name = nameInput.value.trim();
+            const topic = topicInput.value;
+            const message = messageInput.value.trim();
+
+            fieldName.classList.toggle('error', !name);
+            fieldMessage.classList.toggle('error', !message);
+            if (!name || !message) return;
+
+            const text =
+                '*PESAN DARI WEBSITE - MATCHA BETTER*\n\n' +
+                'Nama: ' + name + '\n' +
+                'Topik: ' + topic + '\n\n' +
+                'Pesan:\n' + message;
+
+            const url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text);
+            window.open(url, '_blank', 'noopener');
+        });
+
+        // Hilangkan pesan error saat pengguna mulai mengetik
+        nameInput.addEventListener('input', () => fieldName.classList.remove('error'));
+        messageInput.addEventListener('input', () => fieldMessage.classList.remove('error'));
+    </script>
+
+    <!-- ========================= BANNER SCRIPT ========================= -->
+    <script>
+        (function () {
+            const slider = document.getElementById('slider');
+            const slides = Array.from(slider.querySelectorAll('.slide'));
+            const dotsBox = document.getElementById('sliderDots');
+            const INTERVAL = 3500;            // ganti kecepatan geser (milidetik)
+            let current = 0;
+            let timer = null;
+
+            const dots = slides.map(function (_, i) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+                b.addEventListener('click', function () { show(i); restart(); });
+                dotsBox.appendChild(b);
+                return b;
+            });
+
+            function show(n) {
+                current = (n + slides.length) % slides.length;
+                slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+                dots.forEach(function (d, i) { d.classList.toggle('active', i === current); });
+            }
+            function start() {
+                if (timer) return;
+                timer = setInterval(function () { show(current + 1); }, INTERVAL);
+            }
+            function stop() { clearInterval(timer); timer = null; }
+            function restart() { stop(); start(); }
+
+
+            let startX = 0;
+            slider.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; stop(); }, { passive: true });
+            slider.addEventListener('touchend', function (e) {
+                const dx = e.changedTouches[0].clientX - startX;
+                if (Math.abs(dx) > 50) show(dx < 0 ? current + 1 : current - 1);
+                start();
+            }, { passive: true });
+
+            document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+
+            // Tombol "Start Reading": turun ke daftar artikel
+            slider.querySelectorAll('[data-scroll]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById(btn.getAttribute('data-scroll')).scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+
+            show(0);
+            start();
+            // Langsung bergerak begitu halaman dibuka
+            setTimeout(function () { if (current === 0) { show(1); restart(); } }, 1500);
+            window.addEventListener('pageshow', function () { start(); });
+        })();
+    </script>
+
+</body>
+</html>
